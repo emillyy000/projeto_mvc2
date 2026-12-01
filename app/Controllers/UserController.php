@@ -37,40 +37,81 @@ class UserController
         ]);
     }
 
-    public function store(): void
-    {
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            http_response_code(405);
-            exit('Método não permitido');
-        }
-        $this->checkCsrf();
-
-        $input = [
-            'name'  => trim($_POST['name'] ?? ''),
-            'email' => trim($_POST['email'] ?? ''),
-        ];
-
-        $errors = (new UserValidator())->validate($input);
-        if (!$errors &&  User::emailExists($input['email'])) {
-            $errors['email'] = 'Este e-mail já está cadastrado.';
-        }
-
-        if ($errors) {
-            http_response_code(422);
-            $this->render('user/form', [
-                'title'  => 'Novo usuário',
-                'errors' => $errors,
-                'old'    => $input,
-                'csrf'   => $this->csrfToken(),
-            ]);
-            return;
-        }
-
-        User::create($input['name'], $input['email']);
-        header('Location: ' . url('user/index'));
-        exit;
+    
+public function store(): void
+{
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        http_response_code(405);
+        exit('Método não permitido');
     }
 
+    $this->checkCsrf();
+
+    $input = [
+        'name' => trim($_POST['name'] ?? ''),
+        'email' => trim($_POST['email'] ?? ''),
+        'cpf' => preg_replace('/\D/', '', $_POST['cpf'] ?? ''),
+        'birth_date' => trim($_POST['birth_date'] ?? ''),
+    ];
+
+    // Separa o nome completo em nome e sobrenome
+    $partes = preg_split('/\s+/u', $input['name'], 2);
+    $nome = $partes[0] ?? '';
+    $sobrenome = $partes[1] ?? '';
+
+    $errors = (new UserValidator())->validate($input);
+
+    if ($sobrenome === '') {
+        $errors['name'] = 'Informe nome e sobrenome.';
+    }
+
+    if (strlen($input['cpf']) !== 11) {
+        $errors['cpf'] = 'Informe um CPF com 11 dígitos.';
+    }
+
+    $data = \DateTimeImmutable::createFromFormat(
+        '!Y-m-d',
+        $input['birth_date']
+    );
+
+    if (
+        !$data ||
+        $data->format('Y-m-d') !== $input['birth_date'] ||
+        $data > new \DateTimeImmutable('today')
+    ) {
+        $errors['birth_date'] = 'Informe uma data válida.';
+    }
+
+    if (
+        !isset($errors['email']) &&
+        User::emailExists($input['email'])
+    ) {
+        $errors['email'] = 'Este e-mail já está cadastrado.';
+    }
+    if ($errors) {
+        http_response_code(422);
+
+        $this->render('user/form', [
+            'title' => 'Novo usuário',
+            'errors' => $errors,
+            'old' => $input,
+            'csrf' => $this->csrfToken(),
+        ]);
+
+        return;
+    }
+
+    User::create(
+        $nome,
+        $sobrenome,
+        $input['email'],
+        $input['cpf'],
+        $input['birth_date']
+    );
+
+    header('Location: ' . url('user/index'));
+    exit;
+}
     private function csrfToken(): string
     {
         session_status() === PHP_SESSION_NONE && session_start();

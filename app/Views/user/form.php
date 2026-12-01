@@ -52,7 +52,24 @@
             <?php if (isset($errors['email'])): ?>
                 <p class="erro"><?= e($errors['email']) ?></p>
             <?php endif; ?>
+        
+<!-- CPF -->
+<label>
+    CPF
+    <input
+        type="text"
+        name="cpf"
+        inputmode="numeric"
+        maxlength="14"
+        value="<?= e($old['cpf'] ?? '') ?>"
+        placeholder="000.000.000-00"
+        required
+    >
+</label>
 
+<?php if (isset($errors['cpf'])): ?>
+    <p class="erro"><?= e($errors['cpf']) ?></p>
+<?php endif; ?>
             <!-- Senha -->
             <label>
                 Senha
