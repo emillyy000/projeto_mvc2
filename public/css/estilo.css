@@ -5630,3 +5630,185 @@ body.tools-layout .header .nav-auth {
         grid-template-columns: 1fr;
     }
 }
+<<<<<<< HEAD
+/* =========================================
+   AJUSTE FINAL - GRÁFICO E SUGESTÕES
+========================================= */
+
+/* Gráfico */
+
+.painel-grafico {
+    min-height: 360px;
+    overflow: hidden;
+}
+
+.grafico-container {
+    width: 100%;
+    margin-top: 25px;
+    overflow-x: auto;
+}
+
+.grafico-svg {
+    display: block;
+    width: 100%;
+    min-width: 450px;
+    height: auto;
+}
+
+.grafico-svg text {
+    font-family: inherit;
+    font-size: 12px;
+    fill: #655d56;
+}
+
+.grafico-legenda {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 18px;
+    color: #655d56;
+    font-size: 13px;
+}
+
+.grafico-legenda-ponto {
+    width: 10px;
+    height: 10px;
+    background: #c83c35;
+    border-radius: 50%;
+}
+
+
+/* Sugestões */
+
+.painel-sugestoes {
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 30px;
+    padding: 30px;
+    background: #fffdfb;
+    border: 1px solid #eadbce;
+    border-radius: 32px;
+}
+
+.painel-sugestoes-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 25px;
+    gap: 20px;
+}
+
+.painel-sugestoes-header h2 {
+    font-size: 30px;
+    margin: 0 0 8px;
+}
+
+.painel-sugestoes-header p {
+    font-size: 14px;
+    color: #655d56;
+    margin: 0;
+}
+
+.painel-sugestoes-header .painel-btn-dark {
+    white-space: nowrap;
+    padding: 15px 28px;
+}
+
+
+/* Cards de sugestões */
+
+.painel-sugestoes-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.sugestao-card {
+    min-height: 130px;
+    box-sizing: border-box;
+    padding: 24px;
+    background: #ffedcf;
+    border-radius: 25px;
+}
+
+.sugestao-card h3 {
+    font-size: 16px;
+    margin: 0 0 12px;
+    color: #171412;
+}
+
+.sugestao-card p {
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 0;
+    color: #655d56;
+}
+
+
+/* Responsividade */
+
+@media (max-width: 900px) {
+    .painel-sugestoes-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .painel-sugestoes {
+        padding: 22px;
+    }
+
+    .painel-sugestoes-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .painel-sugestoes-header h2 {
+        font-size: 25px;
+    }
+
+    .painel-sugestoes-grid {
+        grid-template-columns: 1fr;
+    }
+}
+.painel-grafico {
+    min-height: 360px;
+}
+
+.grafico-container {
+    margin-top: 35px;
+    width: 100%;
+}
+
+.grafico-svg {
+    width: 100%;
+    min-width: 0;
+    height: 260px;
+}
+.painel-grafico {
+    min-height: 360px;
+}
+
+.grafico-container {
+    margin-top: 35px;
+    width: 100%;
+}
+
+.grafico-svg {
+    width: 100%;
+    min-width: 0;
+    height: 260px;
+}
+.painel-dashboard-grid .painel-box {
+    padding: 28px;
+}
+
+.painel-box h2 {
+    margin-bottom: 10px;
+}
+
+.painel-box > p {
+    margin-bottom: 25px;
+}
+=======
+>>>>>>> 4b03c7562565c888094c35e4d50002b219dbbe72
