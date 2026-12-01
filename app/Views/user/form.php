@@ -1,27 +1,42 @@
-
 <div class="auth-page">
 
     <div class="auth-image">
-        <img src="<?= asset('img/grupos.jpg') ?>" alt="Alimentos">
-
-       
+        <img
+            src="<?= asset('img/grupos.jpg') ?>"
+            alt="Alimentos"
+        >
     </div>
 
     <div class="auth-form-area">
 
         <div class="auth-tabs">
-            <a href="<?= url('auth/login') ?>" class="auth-tab">Entrar</a>
-            <a href="<?= url('user/create') ?>" class="auth-tab active">Criar conta</a>
+            <a href="<?= url('auth/login') ?>" class="auth-tab">
+                Entrar
+            </a>
+
+            <a href="<?= url('user/create') ?>" class="auth-tab active">
+                Criar conta
+            </a>
         </div>
 
         <h1>CRIE SUA CONTA</h1>
-        <p class="auth-subtitle">Leva menos de dois minutos.</p>
+        <p class="auth-subtitle">
+            Leva menos de dois minutos.
+        </p>
 
-        <form method="post" action="<?= url('user/store') ?>" class="auth-form" data-validate>
+        <form
+            method="post"
+            action="<?= url('user/store') ?>"
+            class="auth-form"
+            data-validate
+        >
 
-            <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
+            <input
+                type="hidden"
+                name="csrf"
+                value="<?= e($csrf) ?>"
+            >
 
-            <!-- Nome -->
             <label>
                 Nome completo
                 <input
@@ -29,6 +44,7 @@
                     name="name"
                     value="<?= e($old['name'] ?? '') ?>"
                     placeholder="Digite seu nome completo"
+                    autocomplete="name"
                     required
                 >
             </label>
@@ -37,7 +53,6 @@
                 <p class="erro"><?= e($errors['name']) ?></p>
             <?php endif; ?>
 
-            <!-- E-mail -->
             <label>
                 E-mail
                 <input
@@ -45,6 +60,7 @@
                     name="email"
                     value="<?= e($old['email'] ?? '') ?>"
                     placeholder="Digite seu e-mail"
+                    autocomplete="email"
                     required
                 >
             </label>
@@ -52,36 +68,40 @@
             <?php if (isset($errors['email'])): ?>
                 <p class="erro"><?= e($errors['email']) ?></p>
             <?php endif; ?>
-        
-<!-- CPF -->
-<label>
-    CPF
-    <input
-        type="text"
-        name="cpf"
-        inputmode="numeric"
-        maxlength="14"
-        value="<?= e($old['cpf'] ?? '') ?>"
-        placeholder="000.000.000-00"
-        required
-    >
-</label>
 
-<?php if (isset($errors['cpf'])): ?>
-    <p class="erro"><?= e($errors['cpf']) ?></p>
-<?php endif; ?>
-            <!-- Senha -->
+            <label>
+                CPF
+                <input
+                    type="text"
+                    name="cpf"
+                    inputmode="numeric"
+                    maxlength="14"
+                    value="<?= e($old['cpf'] ?? '') ?>"
+                    placeholder="000.000.000-00"
+                    required
+                >
+            </label>
+
+            <?php if (isset($errors['cpf'])): ?>
+                <p class="erro"><?= e($errors['cpf']) ?></p>
+            <?php endif; ?>
+
             <label>
                 Senha
                 <input
                     type="password"
                     name="password"
                     placeholder="Crie uma senha"
+                    minlength="8"
+                    autocomplete="new-password"
                     required
                 >
             </label>
 
-            <!-- Nascimento e Sexo -->
+            <?php if (isset($errors['password'])): ?>
+                <p class="erro"><?= e($errors['password']) ?></p>
+            <?php endif; ?>
+
             <div class="auth-fields-row">
 
                 <label>
@@ -90,6 +110,7 @@
                         type="date"
                         name="birth_date"
                         value="<?= e($old['birth_date'] ?? '') ?>"
+                        required
                     >
                 </label>
 
@@ -100,13 +121,14 @@
                         <option value="Feminino">Feminino</option>
                         <option value="Masculino">Masculino</option>
                         <option value="Outro">Outro</option>
-                        <option value="Prefiro não informar">Prefiro não informar</option>
+                        <option value="Prefiro não informar">
+                            Prefiro não informar
+                        </option>
                     </select>
                 </label>
 
             </div>
 
-            <!-- Peso e Altura -->
             <div class="auth-fields-row">
 
                 <label>
@@ -131,7 +153,6 @@
 
             </div>
 
-            <!-- Endereço -->
             <label>
                 Endereço
                 <textarea
@@ -146,7 +167,5 @@
             </button>
 
         </form>
-
     </div>
-
 </div>

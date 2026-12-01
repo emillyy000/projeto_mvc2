@@ -1,6 +1,9 @@
 <?php
 declare(strict_types=1);
 
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 $base = dirname(dirname($_SERVER['SCRIPT_NAME']));
 define('BASE_URL', rtrim(str_replace('\\', '/', $base), '/'));
 

@@ -1,8 +1,10 @@
 <section class="painel-container">
 
     <div class="painel-intro">
-        <span class="painel-eyebrow">MEU PAINEL</span>
-        <h1>Ol&aacute;, Emilly!</h1>
+        <span class="painel-eyebrow">MEU PAINEL</span>       
+<h1>
+    Olá, <?= e($_SESSION['user']['name'] ?? 'visitante') ?>!
+</h1>
         <p>Acompanhe seus h&aacute;bitos e veja seu progresso em dire&ccedil;&atilde;o a uma rotina mais saud&aacute;vel.</p>
     </div>
 

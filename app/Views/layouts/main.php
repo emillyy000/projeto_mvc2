@@ -47,9 +47,28 @@ if ($urlAtual === '' || $urlAtual === 'user/index') {
        <div class="nav-auth">
     <?php if (isset($_SESSION['user'])): ?>
 
-        <a href="<?= url('dashboard') ?>">Meu painel</a>
+        <a href="<?= url('meu') ?>">Meu painel</a>
         <a href="<?= url('profile') ?>">Perfil</a>
-        <a href="<?= url('auth/logout') ?>" class="btn-dark">Sair</a>
+        
+<form
+    method="post"
+    action="<?= url('auth/logout') ?>"
+    style="display:inline; margin:0"
+>
+    <input
+        type="hidden"
+        name="csrf"
+        value="<?= e($_SESSION['csrf'] ??= bin2hex(random_bytes(32))) ?>"
+    >
+
+    <button
+        type="submit"
+        class="btn-dark"
+        style="cursor:pointer; font:inherit; border:0"
+    >
+        Sair
+    </button>
+</form>
 
     <?php else: ?>
 
