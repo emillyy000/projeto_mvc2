@@ -52,6 +52,19 @@ class User
         return $available = (int) $stmt->fetchColumn() === 2;
     }
 
+    public static function findAvatarReference(int $id): ?string
+    {
+        if ($id <= 0 || !self::profileCustomizationAvailable()) {
+            return null;
+        }
+
+        $stmt = Database::connect()->prepare('SELECT avatar_path FROM users WHERE id = ?');
+        $stmt->execute([$id]);
+        $reference = $stmt->fetchColumn();
+
+        return is_string($reference) ? $reference : null;
+    }
+
     public static function saveProfile(int $id, ?string $displayName, bool $changeAvatar, ?string $avatar): array
     {
         $db = Database::connect();

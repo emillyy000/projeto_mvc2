@@ -11,6 +11,11 @@ final class ProfileAvatar
 {
     private const DIRECTORY = __DIR__ . '/../private/avatars';
 
+    public static function url(?string $reference): ?string
+    {
+        return self::path($reference) === null ? null : routine_url('profile/avatar', ['v' => $reference]);
+    }
+
     public static function path(?string $reference): ?string
     {
         if ($reference === null || !preg_match('/\A[a-f0-9]{64}\.jpg\z/', $reference)) {

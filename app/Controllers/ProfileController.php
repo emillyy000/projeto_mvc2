@@ -37,7 +37,7 @@ class ProfileController
             'title' => 'Meu perfil',
             'user' => $user,
             'profileCustomizationReady' => $profileCustomizationReady,
-            'avatarUrl' => $this->avatarUrl($user['avatar_path']),
+            'avatarUrl' => ProfileAvatar::url($user['avatar_path']),
             'progress' => Wellness::progress($id),
             'recent' => ProfileActivity::recent($id, $today),
             'waterGoal' => $waterGoal,
@@ -102,7 +102,7 @@ class ProfileController
             'message' => 'Seu perfil foi atualizado.',
             'displayName' => $name,
             'visibleName' => $name !== '' ? $name : $user['name'],
-            'avatarUrl' => $this->avatarUrl($saved['current']),
+            'avatarUrl' => ProfileAvatar::url($saved['current']),
         ]);
     }
 
@@ -110,9 +110,9 @@ class ProfileController
     {
         $id = (int) ($_SESSION['user']['id'] ?? 0);
         header('Cache-Control: private, no-store');
-        $user = $id > 0 ? User::findProfile($id) : null;
-        $path = ProfileAvatar::path($user['avatar_path'] ?? null);
-        if ($path === null || get_text($_GET, 'v') !== $user['avatar_path']) {
+        $reference = User::findAvatarReference($id);
+        $path = ProfileAvatar::path($reference);
+        if ($path === null || get_text($_GET, 'v') !== $reference) {
             http_response_code(404);
             return;
         }
@@ -120,11 +120,6 @@ class ProfileController
         header('Content-Type: image/jpeg');
         header('X-Content-Type-Options: nosniff');
         readfile($path);
-    }
-
-    private function avatarUrl(?string $reference): ?string
-    {
-        return ProfileAvatar::path($reference) === null ? null : routine_url('profile/avatar', ['v' => $reference]);
     }
 
     private function json(int $status, array $data): never

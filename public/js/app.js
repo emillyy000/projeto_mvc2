@@ -632,3 +632,14 @@ document.addEventListener("DOMContentLoaded", function () {
     dashboard.querySelector("[data-carousel-next]")?.addEventListener("click", () => carousel.scrollBy({ left: carousel.clientWidth * .78, behavior }));
   }
 });
+
+// Foto da conta no cabeçalho.
+(() => {
+  const avatar = document.querySelector("[data-header-avatar]");
+  if (!avatar) return;
+
+  const sync = () => avatar.toggleAttribute("data-loaded", avatar.complete && avatar.naturalWidth > 0);
+  avatar.addEventListener("load", sync);
+  avatar.addEventListener("error", sync);
+  sync();
+})();
