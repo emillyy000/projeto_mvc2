@@ -1,24 +1,151 @@
+<?php
+$nome = trim(
+    ($user['name'] ?? '') . ' ' .
+    ($user['last_name'] ?? '')
+);
+
+$primeiroNome = $user['name'] ?? 'Usuário';
+?>
 
 <section class="perfil-page">
-    <h1>MEU PERFIL ♡</h1>
 
-    <div class="perfil-card">
-        <h2>
-            <?= e($user['name'] . ' ' . $user['last_name']) ?>
-        </h2>
+    <div class="perfil-shell">
 
-        <p>
-            <strong>E-mail:</strong>
-            <?= e($user['email']) ?>
-        </p>
+        <!-- TÍTULO SUPERIOR -->
+        <div class="perfil-topline">
+            ✦ SEU ESPAÇO NUTRIUP
+        </div>
 
-        <p>
-            <strong>Nascimento:</strong>
-            <?= e(format_date($user['birth_date'])) ?>
-        </p>
+        <!-- BOAS-VINDAS -->
+        <div class="perfil-hero">
 
-        <a href="<?= url('meuPainel') ?>">
-            Ir para meu painel
-        </a>
+            <div class="perfil-avatar">
+                👤
+            </div>
+
+            <div class="perfil-welcome">
+
+                <p class="perfil-overline">
+                    QUE BOM TER VOCÊ POR AQUI
+                </p>
+
+                <h1>
+                    Olá, <?= e($primeiroNome) ?>!
+                </h1>
+
+                <p>
+                    Esse é o seu cantinho para
+                    acompanhar sua jornada
+                    de bem-estar.
+                </p>
+
+            </div>
+
+            <span class="perfil-pill">
+                Minha conta
+            </span>
+
+        </div>
+
+        <!-- CONTEÚDO DO PERFIL -->
+        <div class="perfil-layout">
+
+            <!-- INFORMAÇÕES PESSOAIS -->
+            <section class="perfil-panel">
+
+                <div class="perfil-panel-title">
+                    <div>
+                        <span class="perfil-overline">
+                            INFORMAÇÕES PESSOAIS
+                        </span>
+
+                        <h2>Meus dados</h2>
+                    </div>
+
+                    <span class="perfil-decor">
+                        ✳
+                    </span>
+                </div>
+
+                <dl class="perfil-dados">
+
+                    <div class="perfil-dado">
+                        <dt>Nome completo</dt>
+                        <dd><?= e($nome) ?></dd>
+                    </div>
+
+                    <div class="perfil-dado">
+                        <dt>E-mail</dt>
+                        <dd>
+                            <?= e($user['email'] ?? '') ?>
+                        </dd>
+                    </div>
+
+                    <div class="perfil-dado">
+                        <dt>Data de nascimento</dt>
+                        <dd>
+                            <?= e(format_date(
+                                $user['birth_date'] ?? null
+                            )) ?>
+                        </dd>
+                    </div>
+
+                </dl>
+
+                <p class="perfil-privacy">
+                    🔒 Seus dados são pessoais
+                    e devem permanecer protegidos.
+                </p>
+
+            </section>
+
+            <!-- ATALHOS -->
+            <aside class="perfil-side">
+
+                <div class="perfil-note">
+
+                    <span class="perfil-note-icon">
+                        ✷
+                    </span>
+
+                    <h2>
+                        Seu cuidado,
+                        no seu ritmo.
+                    </h2>
+
+                    <p>
+                        Continue de onde parou
+                        e explore os recursos
+                        do NutriUp.
+                    </p>
+
+                    <a
+                        href="<?= url('meuPainel') ?>"
+                        class="perfil-primary"
+                    >
+                        Ir para meu painel →
+                    </a>
+
+                </div>
+
+                <a
+                    href="<?= url('conteudos') ?>"
+                    class="perfil-link"
+                >
+                    Explorar conteúdos ↗
+                </a>
+
+                <a
+                    href="<?= url('ferramentas') ?>"
+                    class="perfil-link"
+                >
+                    Abrir ferramentas ↗
+                </a>
+
+            </aside>
+
+        </div>
+
     </div>
+
 </section>

@@ -112,6 +112,9 @@
                         value="<?= e($old['birth_date'] ?? '') ?>"
                         required
                     >
+                    <?php if (isset($errors['birth_date'])): ?>
+                        <p class="erro"><?= e($errors['birth_date']) ?></p>
+                    <?php endif; ?>
                 </label>
 
                 <label>

@@ -65,8 +65,8 @@ class AuthController
             exit('Método não permitido');
         }
 
-        $csrf = $_SESSION['csrf']
-            ??= bin2hex(random_bytes(32));
+        $_SESSION['csrf'] = $_SESSION['csrf'] ?? bin2hex(random_bytes(32));
+        $csrf = $_SESSION['csrf'];
 
         $title = 'Entrar';
 

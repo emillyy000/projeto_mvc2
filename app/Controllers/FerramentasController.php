@@ -77,7 +77,9 @@ class FerramentasController
                     $tracker['weight'] = (float) $weight;
                     $tracker['cups'] = array_values(array_filter(
                         $tracker['cups'],
-                        static fn (int $cup): bool => $cup >= 0 && $cup < $cupGoal
+                        static function (int $cup) use ($cupGoal): bool {
+                            return $cup >= 0 && $cup < $cupGoal;
+                        }
                     ));
                     $_SESSION['water_tracker'] = $tracker;
                     header('Location: ' . url('ferramentas/agua'));
@@ -210,7 +212,9 @@ class FerramentasController
                     }
                 }
 
-                usort($tips, static fn (array $first, array $second): int => $first['score'] <=> $second['score']);
+                usort($tips, static function (array $first, array $second): int {
+                    return $first['score'] <=> $second['score'];
+                });
                 $tips = array_column(array_slice($tips, 0, 3), 'text');
 
                 if ($score >= 8) {
