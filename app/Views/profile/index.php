@@ -1,53 +1,174 @@
 <?php
-$name = trim($user['name'] . ' ' . $user['last_name']);
-$details = [
-    'Nome completo' => $name, 'E-mail' => $user['email'],
-    'Data de nascimento' => format_date($user['birth_date']), 'Sexo' => $user['gender'] ?: 'Não informado',
+$fullName = trim($user['name'] . ' ' . $user['last_name']);
+$displayName = $user['display_name'] ?? '';
+$visibleName = $displayName !== '' ? $displayName : $user['name'];
+$initials = nutri_initials($user);
+$weight = (float) $user['weight'];
+$height = (int) $user['height'];
+$facts = [
+    ['user', 'Nome completo', $fullName],
+    ['mail', 'E-mail', $user['email']],
+    ['calendar', 'Data de nascimento', format_date($user['birth_date'])],
+    ['heart', 'Sexo', $user['gender']],
+    ['scale', 'Peso', $weight > 0 ? number_format($weight, 2, ',', '.') . ' kg' : ''],
+    ['sliders', 'Altura', $height > 0 ? $height . ' cm' : ''],
 ];
-if ((float) $user['weight'] > 0) { $details['Peso'] = number_format((float) $user['weight'], 2, ',', '.') . ' kg'; }
-if ((int) $user['height'] > 0) { $details['Altura'] = $user['height'] . ' cm'; }
-?>
-<section class="rotina-page profile-page">
-    <header class="profile-hero">
-        <span class="profile-avatar" aria-hidden="true"><?= e(nutri_initials($user)) ?></span>
-        <div><span class="page-kicker">Meu perfil</span><h1>Olá, <?= e($user['name']) ?>!</h1><p><?= e($name) ?> · <?= e($user['email']) ?></p></div>
-        <a class="rotina-button secondary" href="<?= e(url('meuPainel')) ?>">Meu painel <?= nutri_icon('arrow') ?></a>
+$metricDetails = [
+    'agua' => ['Copos hoje', 'Acompanhar hidratação', 'Comece com seu primeiro copo.'],
+    'habitos' => ['Concluídos hoje', 'Abrir calendário', 'Marque um hábito no calendário.'],
+    'refeicoes' => ['Registros em 7 dias', 'Abrir diário', 'Anote sua primeira refeição.'],
+];
+$renderAvatar = static function () use ($initials, $avatarUrl): void { ?>
+    <span class="pf-avatar" aria-hidden="true">
+        <span><?= e($initials) ?></span>
+        <img alt="" data-perfil-avatar <?= $avatarUrl ? 'src="' . e($avatarUrl) . '"' : 'hidden' ?>>
+    </span>
+<?php }; ?>
+<section class="perfil-page">
+    <header class="pf-hero">
+        <button type="button" class="pf-avatar-trigger" data-perfil-edit aria-label="Editar foto do perfil" aria-haspopup="dialog" hidden>
+            <?php $renderAvatar(); ?>
+            <span class="pf-avatar-edit"><?= nutri_icon('edit') ?></span>
+        </button>
+        <noscript><?php $renderAvatar(); ?></noscript>
+        <div class="pf-hero-copy">
+            <p class="pf-kicker"><?= nutri_icon('sparkle') ?> Meu perfil</p>
+            <h1>Olá, <span data-perfil-name><?= e($visibleName) ?></span>!</h1>
+            <p class="pf-full-name"><?= e($fullName ?: $user['email']) ?></p>
+            <a class="pf-button pf-dashboard" href="<?= e(url('meuPainel')) ?>"><?= nutri_icon('grid') ?> Meu painel</a>
+        </div>
+        <div class="pf-hero-art" aria-hidden="true">
+            <img src="<?= e(asset('img/perfil/frutas.jpg')) ?>" alt="" width="640" height="640">
+            <span class="pf-sparkle one"><?= nutri_icon('sparkle') ?></span>
+            <span class="pf-sparkle two"><?= nutri_icon('star') ?></span>
+        </div>
     </header>
 
-    <div class="progress-summaries" aria-label="Seus últimos sete dias">
-        <?php foreach ($progress as $metric): ?>
-            <article class="rotina-card progress-summary">
-                <span class="icon-tile"><?= nutri_icon($metric['icon']) ?></span>
-                <div><h2><?= e($metric['label']) ?></h2><strong><?= array_sum(array_column(array_slice($metric['days'], -7), 'value')) ?></strong><p><?= e($metric['unit']) ?> nos últimos 7 dias</p></div>
-            </article>
-        <?php endforeach; ?>
-    </div>
+    <section class="pf-overview" aria-labelledby="pf-overview-title">
+        <h2 id="pf-overview-title">Sua rotina em foco</h2>
+        <div class="pf-stats">
+            <?php foreach ($progress as $key => $metric):
+                [$caption, $action, $empty] = $metricDetails[$key];
+                $days = $metric['days'];
+                $latest = $days[array_key_last($days)]['value'];
+                $total = $key === 'refeicoes' ? array_sum(array_column(array_slice($days, -7), 'value')) : $latest;
+                $goal = ['agua' => $waterGoal, 'habitos' => $habitGoal][$key] ?? 0;
+                $done = $key === 'habitos' ? $activeHabitsDone : $total;
+                $percent = $goal ? min(100, (int) round(100 * $done / $goal)) : 0;
+                $description = match ($key) {
+                    'agua' => $goal ? "Meta de $goal copos por dia" : 'Copos anotados na hidratação.',
+                    'habitos' => $goal ? "$done de $goal hábitos ativos" : 'Confira seu calendário de hábitos.',
+                    default => 'Refeições anotadas no diário.',
+                };
+                ?>
+                <article class="pf-stat pf-<?= e($key) ?>">
+                    <div class="pf-stat-art" aria-hidden="true">
+                        <img src="<?= e(asset('img/perfil/' . $key . '.jpg')) ?>" alt="" width="460" height="259">
+                    </div>
+                    <div class="pf-stat-copy">
+                        <h3><?= nutri_icon($metric['icon']) ?> <?= e($metric['label']) ?></h3>
+                        <p class="pf-stat-value"><strong><?= $total ?></strong><span><?= e($caption) ?></span></p>
+                        <p class="pf-stat-description"><?= e($total ? $description : $empty) ?></p>
+                        <a href="<?= e(url($metric['link'])) ?>"><?= e($action) ?> <?= nutri_icon('chevron') ?></a>
+                    </div>
+                    <?php if ($goal): ?>
+                        <div class="pf-ring" role="img" aria-label="<?= e("$done de $goal " . ($key === 'habitos' ? 'hábitos ativos concluídos hoje' : 'copos de água hoje')) ?>">
+                            <svg viewBox="0 0 56 56" aria-hidden="true">
+                                <circle cx="28" cy="28" r="23"/>
+                                <circle cx="28" cy="28" r="23" pathLength="100" stroke-dasharray="<?= $percent ?> 100"/>
+                            </svg>
+                            <span aria-hidden="true"><?= $percent ?>%</span>
+                        </div>
+                    <?php endif; ?>
+                </article>
+            <?php endforeach; ?>
+        </div>
+    </section>
 
-    <?php require __DIR__ . '/../components/progress.php'; ?>
+    <?php require __DIR__ . '/activity.php'; ?>
 
-    <div class="profile-details">
-        <section class="rotina-card">
-            <h2>Meus dados</h2>
-            <dl class="profile-facts">
-                <?php foreach ($details as $label => $value): ?><div><dt><?= e($label) ?></dt><dd><?= e($value) ?></dd></div><?php endforeach; ?>
+    <div class="pf-bottom">
+        <section class="pf-surface pf-personal" aria-labelledby="pf-personal-title">
+            <header class="pf-section-head">
+                <h2 id="pf-personal-title">Meus dados</h2>
+                <button type="button" class="pf-button pf-outline" data-perfil-edit aria-haspopup="dialog" hidden><?= nutri_icon('edit') ?> Editar perfil</button>
+            </header>
+            <dl class="pf-facts">
+                <?php foreach ($facts as [$icon, $label, $value]): ?>
+                    <div>
+                        <span class="pf-icon" aria-hidden="true"><?= nutri_icon($icon) ?></span>
+                        <div><dt><?= e($label) ?></dt><dd><?= e($value ?: 'Não informado') ?></dd></div>
+                    </div>
+                <?php endforeach; ?>
             </dl>
         </section>
-        <section class="rotina-card profile-recent">
-            <h2>Registros recentes</h2>
-            <?php $recent = []; foreach ($progress as $metric) {
-                foreach (array_reverse($metric['days']) as $point) {
-                    if (!$point['value']) { continue; }
-                    $recent[$point['date']->format('Y-m-d')][] = $point['value'] . ' · ' . $metric['unit'];
-                }
-            } krsort($recent); ?>
-            <?php if (!$recent): ?><p class="rotina-muted">Seus registros dos últimos 30 dias aparecerão aqui.</p><?php endif; ?>
-            <?php foreach (array_slice($recent, 0, 3, true) as $day => $entries): ?>
-                <div><strong><?= e(format_date($day)) ?></strong><p><?= e(implode(' / ', $entries)) ?></p></div>
-            <?php endforeach; ?>
-            <div class="rotina-actions">
-                <a href="<?= e(url('diario')) ?>">Abrir diário</a>
-                <a href="<?= e(url('calendario')) ?>">Ver calendário</a>
-            </div>
+
+        <section class="pf-surface pf-recent" aria-labelledby="pf-recent-title">
+            <header class="pf-section-head"><h2 id="pf-recent-title">Registros recentes</h2></header>
+            <?php if ($recent): ?>
+                <ol class="pf-timeline">
+                    <?php foreach ($recent as $entry):
+                        $key = $entry['metric'];
+                        $metric = $progress[$key];
+                        $label = match ($key) {
+                            'agua' => $entry['amount'] . ((int) $entry['amount'] === 1 ? ' copo de água' : ' copos de água'),
+                            'habitos' => $entry['label'],
+                            'refeicoes' => \App\Models\Wellness::MEALS[$entry['label']] ?? 'Refeição registrada',
+                        }; ?>
+                        <li class="pf-<?= e($key) ?>">
+                            <span class="pf-icon"><?= nutri_icon($metric['icon']) ?></span>
+                            <div>
+                                <h3><?= e($label) ?></h3>
+                                <time datetime="<?= e($entry['day'] . ($entry['time'] ? 'T' . $entry['time'] : '')) ?>"><?= e(format_date($entry['day']) . ($entry['time'] ? ' · ' . $entry['time'] : '')) ?></time>
+                            </div>
+                            <span class="pf-badge"><?= e($metric['label']) ?></span>
+                        </li>
+                    <?php endforeach; ?>
+                </ol>
+            <?php else: ?>
+                <div class="pf-timeline-empty">
+                    <img src="<?= e(asset('img/perfil/habitos.jpg')) ?>" alt="" width="460" height="259" loading="lazy">
+                    <div>
+                        <p>Seus registros dos últimos 30 dias aparecerão aqui.</p>
+                        <a href="<?= e(url('calendario')) ?>">Abrir calendário de hábitos</a>
+                    </div>
+                </div>
+            <?php endif; ?>
         </section>
     </div>
+
+    <dialog class="pf-dialog" id="pf-editor" aria-labelledby="pf-dialog-title" aria-describedby="pf-dialog-description">
+        <form action="<?= e(url('profile/save')) ?>" method="post" enctype="multipart/form-data">
+            <button type="button" class="pf-close" data-perfil-close aria-label="Fechar"><?= nutri_icon('close') ?></button>
+            <h2 id="pf-dialog-title">Personalize seu perfil</h2>
+            <p id="pf-dialog-description">Deixe seu espaço com a sua cara.</p>
+
+            <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
+            <input type="hidden" name="remove_avatar" value="0">
+            <div class="pf-photo">
+                <?php $renderAvatar(); ?>
+                <div>
+                    <strong>Foto de perfil</strong>
+                    <p id="pf-file-help">JPEG, PNG ou WebP, até 5 MB.</p>
+                    <div class="pf-photo-actions">
+                        <button type="button" class="pf-button pf-outline" data-perfil-choose aria-describedby="pf-file-help">Alterar foto</button>
+                        <button type="button" class="pf-link-button" data-perfil-remove hidden>Remover foto</button>
+                    </div>
+                    <input type="file" name="avatar" accept="image/jpeg,image/png,image/webp" aria-label="Foto de perfil" hidden>
+                </div>
+            </div>
+            <p class="pf-removal" data-perfil-removal role="status" hidden>A foto será removida ao salvar.</p>
+            <label class="pf-name-label" for="pf-display-name">Nome de exibição</label>
+            <input type="text" id="pf-display-name" name="display_name" value="<?= e($displayName) ?>"
+                placeholder="<?= e($user['name']) ?>" maxlength="50" aria-describedby="pf-name-help" autofocus>
+            <p class="pf-help" id="pf-name-help">Aparece nesta página. Se ficar vazio, usamos seu primeiro nome.</p>
+            <p class="pf-error" data-perfil-error role="alert" hidden></p>
+            <div class="pf-dialog-actions">
+                <button type="button" class="pf-button pf-outline" data-perfil-close>Cancelar</button>
+                <button type="submit" class="pf-button pf-primary">Salvar alterações</button>
+            </div>
+        </form>
+    </dialog>
+    <div class="pf-notification" role="status" aria-live="polite"></div>
 </section>
+<script src="<?= e(asset('js/perfil.js')) ?>" defer></script>
