@@ -9,7 +9,7 @@ if (!defined('BASE_URL')) {
 // e(): escapa texto para HTML (previne XSS)[cite: 46]
 function e(?string $value): string
 {
-    return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+    return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
 // url(): monta um link interno respeitando o BASE_URL[cite: 46]
@@ -40,4 +40,47 @@ function format_date(?string $date): string
 {
     $d = $date ? DateTime::createFromFormat('Y-m-d', $date) : false;
     return $d ? $d->format('d/m/Y') : '';
+}
+
+function csrf_token(): string
+{
+    return $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
+}
+
+function require_csrf(): void
+{
+    $expected = $_SESSION['csrf'] ?? '';
+    $submitted = $_POST['csrf'] ?? null;
+
+    if ($expected === '' || !is_string($submitted) || !hash_equals($expected, $submitted)) {
+        http_response_code(403);
+        exit('Token de segurança inválido. Recarregue a página e tente novamente.');
+    }
+}
+
+function sign_in(int $id, string $name, string $lastName): void
+{
+    if (!session_regenerate_id(true)) {
+        throw new RuntimeException('Falha ao renovar a sessão.');
+    }
+
+    unset($_SESSION['csrf']);
+    $_SESSION['user'] = ['id' => $id, 'name' => $name, 'last_name' => $lastName];
+}
+
+function require_user_id(): int
+{
+    $id = (int) ($_SESSION['user']['id'] ?? 0);
+    if ($id <= 0) {
+        redirect('auth/login');
+    }
+
+    return $id;
+}
+
+function redirect(string $path): void
+{
+    $status = $_SERVER['REQUEST_METHOD'] === 'POST' ? 303 : 302;
+    header('Location: ' . url($path), true, $status);
+    exit;
 }

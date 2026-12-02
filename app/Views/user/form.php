@@ -1,3 +1,7 @@
+<?php
+$birthValue = $old['birth_date'] ?? '';
+$birthInputType = $birthValue !== '' && isset($errors['birth_date']) ? 'text' : 'date';
+?>
 <div class="auth-page">
 
     <div class="auth-image">
@@ -50,7 +54,7 @@
             </label>
 
             <?php if (isset($errors['name'])): ?>
-                <p class="erro"><?= e($errors['name']) ?></p>
+                <p class="erro" role="alert"><?= e($errors['name']) ?></p>
             <?php endif; ?>
 
             <label>
@@ -61,16 +65,17 @@
                     value="<?= e($old['email'] ?? '') ?>"
                     placeholder="Digite seu e-mail"
                     autocomplete="email"
+                    maxlength="150"
                     required
                 >
             </label>
 
             <?php if (isset($errors['email'])): ?>
-                <p class="erro"><?= e($errors['email']) ?></p>
+                <p class="erro" role="alert"><?= e($errors['email']) ?></p>
             <?php endif; ?>
 
             <label>
-                CPF
+                CPF (opcional)
                 <input
                     type="text"
                     name="cpf"
@@ -78,12 +83,11 @@
                     maxlength="14"
                     value="<?= e($old['cpf'] ?? '') ?>"
                     placeholder="000.000.000-00"
-                    required
                 >
             </label>
 
             <?php if (isset($errors['cpf'])): ?>
-                <p class="erro"><?= e($errors['cpf']) ?></p>
+                <p class="erro" role="alert"><?= e($errors['cpf']) ?></p>
             <?php endif; ?>
 
             <label>
@@ -99,7 +103,7 @@
             </label>
 
             <?php if (isset($errors['password'])): ?>
-                <p class="erro"><?= e($errors['password']) ?></p>
+                <p class="erro" role="alert"><?= e($errors['password']) ?></p>
             <?php endif; ?>
 
             <div class="auth-fields-row">
@@ -107,27 +111,31 @@
                 <label>
                     Nascimento
                     <input
-                        type="date"
+                        type="<?= $birthInputType ?>"
                         name="birth_date"
-                        value="<?= e($old['birth_date'] ?? '') ?>"
+                        value="<?= e($birthValue) ?>"
+                        min="1000-01-01"
+                        max="<?= date('Y-m-d') ?>"
                         required
                     >
                     <?php if (isset($errors['birth_date'])): ?>
-                        <p class="erro"><?= e($errors['birth_date']) ?></p>
+                        <p class="erro" role="alert"><?= e($errors['birth_date']) ?></p>
                     <?php endif; ?>
                 </label>
 
                 <label>
                     Sexo
-                    <select name="sex">
+                    <select name="gender" required>
                         <option value="">Selecione</option>
-                        <option value="Feminino">Feminino</option>
-                        <option value="Masculino">Masculino</option>
-                        <option value="Outro">Outro</option>
-                        <option value="Prefiro não informar">
-                            Prefiro não informar
-                        </option>
+                        <?php foreach ($genders as $gender): ?>
+                            <option value="<?= e($gender) ?>" <?= ($old['gender'] ?? '') === $gender ? 'selected' : '' ?>>
+                                <?= e($gender) ?>
+                            </option>
+                        <?php endforeach; ?>
                     </select>
+                    <?php if (isset($errors['gender'])): ?>
+                        <p class="erro" role="alert"><?= e($errors['gender']) ?></p>
+                    <?php endif; ?>
                 </label>
 
             </div>
@@ -137,21 +145,31 @@
                 <label>
                     Peso (kg)
                     <input
-                        type="number"
+                        type="text"
                         name="weight"
-                        step="0.1"
+                        inputmode="decimal"
+                        value="<?= e($old['weight'] ?? '') ?>"
                         placeholder="Ex.: 65,5"
+                        required
                     >
+                    <?php if (isset($errors['weight'])): ?>
+                        <p class="erro" role="alert"><?= e($errors['weight']) ?></p>
+                    <?php endif; ?>
                 </label>
 
                 <label>
                     Altura (cm)
                     <input
-                        type="number"
+                        type="text"
                         name="height"
-                        step="1"
+                        inputmode="numeric"
+                        value="<?= e($old['height'] ?? '') ?>"
                         placeholder="Ex.: 168"
+                        required
                     >
+                    <?php if (isset($errors['height'])): ?>
+                        <p class="erro" role="alert"><?= e($errors['height']) ?></p>
+                    <?php endif; ?>
                 </label>
 
             </div>
@@ -162,8 +180,13 @@
                     name="address"
                     rows="3"
                     placeholder="Digite seu endereço"
-                ></textarea>
+                    autocomplete="street-address"
+                    required
+                ><?= e($old['address'] ?? '') ?></textarea>
             </label>
+            <?php if (isset($errors['address'])): ?>
+                <p class="erro" role="alert"><?= e($errors['address']) ?></p>
+            <?php endif; ?>
 
             <button type="submit" class="auth-submit">
                 Criar conta

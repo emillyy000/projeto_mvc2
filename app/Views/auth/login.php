@@ -44,6 +44,8 @@
                         type="email"
                         id="email"
                         name="email"
+                        value="<?= e($email) ?>"
+                        maxlength="150"
                         placeholder="Digite seu e-mail"
                         autocomplete="email"
                         required

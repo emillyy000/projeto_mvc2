@@ -10,16 +10,10 @@ class ProfileController
 {
     public function index(): void
     {
-        if (empty($_SESSION['user']['id'])) {
-            header('Location: ' . url('auth/login'));
-            exit;
-        }
-
-        $user = User::find((int) $_SESSION['user']['id']);
+        $user = User::find(require_user_id());
         if (!$user) {
             unset($_SESSION['user']);
-            header('Location: ' . url('auth/login'));
-            exit;
+            redirect('auth/login');
         }
 
         $title = 'Meu perfil';

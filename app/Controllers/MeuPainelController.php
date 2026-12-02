@@ -6,10 +6,7 @@ class MeuPainelController
 {
     public function index(): void
     {
-        if (empty($_SESSION['user']['id'])) {
-            header('Location: ' . url('auth/login'));
-            exit;
-        }
+        require_user_id();
 
         $title = 'Meu painel';
 

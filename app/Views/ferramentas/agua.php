@@ -8,6 +8,7 @@
 
         <section class="water-tracker" aria-label="Calculadora e acompanhamento de hidrata&ccedil;&atilde;o">
             <form method="post" action="<?= url('ferramentas/agua') ?>" class="water-weight-form">
+                <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
                 <div class="water-weight-field">
                     <label for="water-weight">Seu peso (kg)</label>
                     <input id="water-weight" name="weight" type="number" min="1" max="300" step="0.1" inputmode="decimal" placeholder="Ex.: 70" value="<?= $weight !== null ? e((string) $weight) : '' ?>" required>
@@ -31,6 +32,7 @@
                         <?php for ($cup = 0; $cup < $cupGoal; $cup++): ?>
                             <?php $isFilled = in_array($cup, $tracker['cups'], true); ?>
                             <form method="post" action="<?= url('ferramentas/agua') ?>" class="water-cup-form">
+                                <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
                                 <input type="hidden" name="action" value="toggle">
                                 <input type="hidden" name="cup_index" value="<?= $cup ?>">
                                 <button type="submit" class="water-cup<?= $isFilled ? ' is-filled' : '' ?>" aria-pressed="<?= $isFilled ? 'true' : 'false' ?>" aria-label="Copo <?= $cup + 1 ?>: <?= $isFilled ? 'bebido' : 'marcar como bebido' ?>"></button>

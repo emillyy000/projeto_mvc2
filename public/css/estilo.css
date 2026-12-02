@@ -1893,3 +1893,230 @@ body {
     color: var(--texto);
     font-family: inherit;
 }
+
+/* Conta no cabeçalho */
+.header-authenticated .nav-container {
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.header-authenticated .nav-links {
+    flex-wrap: wrap;
+    gap: 8px clamp(12px, 2vw, 30px);
+}
+
+.nav-auth a.perfil-header-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 240px;
+    border: 1px solid #BD7D68;
+    border-radius: 24px;
+    background: #FDF8F2;
+    color: #392A28;
+    font-weight: 600;
+}
+
+.nav-auth a.perfil-header-link:is(:hover, .active) {
+    background: #F6DCCD;
+    color: #392A28;
+}
+
+.perfil-header-avatar {
+    display: grid;
+    flex: 0 0 28px;
+    height: 28px;
+    place-items: center;
+    border-radius: 50%;
+    background: #F6DCCD;
+}
+
+.perfil-header-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.perfil-logout {
+    padding: 8px 14px;
+    border: 1px solid #99584E;
+    border-radius: 24px;
+    background: #99584E;
+    color: #fff;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.perfil-logout:hover {
+    background: #392A28;
+}
+
+/* Painéis do perfil */
+.perfil-shell {
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.perfil-topline,
+.perfil-overline {
+    color: var(--terra);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+}
+
+.perfil-hero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 20px;
+    margin: 14px 0 26px;
+    padding: clamp(20px, 4vw, 36px);
+    border-radius: 28px;
+    background: var(--pessego);
+}
+
+.perfil-avatar {
+    display: grid;
+    width: 60px;
+    height: 60px;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--creme);
+    font-size: 1.5rem;
+}
+
+.perfil-welcome {
+    flex: 1 1 14rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.perfil-welcome h1 {
+    margin: 4px 0;
+    font-size: clamp(1.65rem, 4vw, 2.6rem);
+    line-height: 1.15;
+}
+
+.perfil-pill {
+    padding: 6px 14px;
+    border-radius: 24px;
+    background: var(--creme);
+    font-weight: 600;
+}
+
+.perfil-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+}
+
+.perfil-panel,
+.perfil-note {
+    padding: clamp(20px, 4vw, 32px);
+    border: 1px solid var(--pessego);
+    border-radius: 24px;
+    background: #fffdf9;
+}
+
+.perfil-panel-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.perfil-decor,
+.perfil-note-icon {
+    color: var(--terra);
+    font-size: 1.5rem;
+}
+
+.perfil-dados {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.perfil-dado {
+    padding: 12px 16px;
+    border-radius: 14px;
+    background: var(--creme);
+    overflow-wrap: anywhere;
+}
+
+.perfil-dado dt,
+.perfil-privacy {
+    color: var(--terra);
+    font-size: 0.875rem;
+}
+
+.perfil-dado dd {
+    font-weight: 600;
+}
+
+.perfil-side {
+    display: grid;
+    gap: 12px;
+}
+
+.perfil-note {
+    background: var(--pessego);
+}
+
+.perfil-note p {
+    margin: 8px 0 16px;
+}
+
+.perfil-primary,
+.perfil-link {
+    display: inline-block;
+    padding: 9px 14px;
+    border-radius: 18px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.perfil-primary {
+    background: var(--terra);
+    color: #fff;
+}
+
+.perfil-link {
+    border: 1px solid var(--pessego);
+    background: #fffdf9;
+    color: var(--texto);
+}
+
+.perfil-primary:hover,
+.perfil-link:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 760px) {
+    .header-authenticated .nav-links {
+        order: 1;
+        width: 100%;
+    }
+
+    .perfil-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 520px) {
+    .header-authenticated .nav-auth {
+        gap: 8px;
+    }
+
+    .nav-auth a.perfil-header-link {
+        max-width: min(45vw, 190px);
+    }
+
+    .perfil-dados {
+        grid-template-columns: 1fr;
+    }
+}

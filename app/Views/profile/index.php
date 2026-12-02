@@ -19,7 +19,7 @@ $primeiroNome = $user['name'] ?? 'Usuário';
         <!-- BOAS-VINDAS -->
         <div class="perfil-hero">
 
-            <div class="perfil-avatar">
+            <div class="perfil-avatar" aria-hidden="true">
                 👤
             </div>
 
@@ -89,6 +89,25 @@ $primeiroNome = $user['name'] ?? 'Usuário';
                             )) ?>
                         </dd>
                     </div>
+
+                    <div class="perfil-dado">
+                        <dt>Sexo</dt>
+                        <dd><?= e($user['gender'] ?: 'Não informado') ?></dd>
+                    </div>
+
+                    <?php if ((float) $user['weight'] > 0): ?>
+                        <div class="perfil-dado">
+                            <dt>Peso</dt>
+                            <dd><?= number_format((float) $user['weight'], 2, ',', '.') ?> kg</dd>
+                        </div>
+                    <?php endif; ?>
+
+                    <?php if ((int) $user['height'] > 0): ?>
+                        <div class="perfil-dado">
+                            <dt>Altura</dt>
+                            <dd><?= (int) $user['height'] ?> cm</dd>
+                        </div>
+                    <?php endif; ?>
 
                 </dl>
 

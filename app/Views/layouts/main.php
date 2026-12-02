@@ -14,7 +14,7 @@
 
 <?php
 // Identifica qual página está aberta
-$urlAtual = trim($_GET['url'] ?? '', '/');
+$urlAtual = strtolower(trim($_GET['url'] ?? '', '/'));
 $currentPage = explode('/', $urlAtual)[0] ?? '';
 
 if ($urlAtual === '' || $urlAtual === 'user/index') {
@@ -22,7 +22,9 @@ if ($urlAtual === '' || $urlAtual === 'user/index') {
 }
 
 // Verifica se existe um usuário conectado
-$usuarioLogado = !empty($_SESSION['user']['id']);
+$conta = $_SESSION['user'] ?? [];
+$usuarioLogado = !empty($conta['id']);
+$nomeConta = trim(($conta['name'] ?? '') . ' ' . ($conta['last_name'] ?? ''));
 ?>
 
 <body class="<?= $currentPage === 'ferramentas' ? 'tools-layout' : '' ?>">
@@ -31,7 +33,7 @@ $usuarioLogado = !empty($_SESSION['user']['id']);
          CABEÇALHO
     ====================================== -->
 
-    <header class="header">
+    <header class="header<?= $usuarioLogado ? ' header-authenticated' : '' ?>">
 
         <div class="nav-container">
 
@@ -98,7 +100,7 @@ $usuarioLogado = !empty($_SESSION['user']['id']);
 
                     <a
                         href="<?= url('meuPainel') ?>"
-                        <?= $currentPage === 'meuPainel'
+                        <?= $currentPage === 'meupainel'
                             ? 'class="active" aria-current="page"'
                             : '' ?>
                     >
@@ -121,15 +123,15 @@ $usuarioLogado = !empty($_SESSION['user']['id']);
                     <a
                         href="<?= url('profile') ?>"
                         class="perfil-header-link <?= $currentPage === 'profile' ? 'active' : '' ?>"
-                        aria-label="Abrir meu perfil"
+                        <?= $currentPage === 'profile' ? 'aria-current="page"' : '' ?>
                     >
 
-                        <span class="perfil-header-avatar">
+                        <span class="perfil-header-avatar" aria-hidden="true">
                             👤
                         </span>
 
                         <span class="perfil-header-name">
-                            <?= e($_SESSION['user']['name'] ?? 'Meu perfil') ?>
+                            <?= e($nomeConta ?: 'Meu perfil') ?>
                         </span>
 
                     </a>
@@ -144,7 +146,7 @@ $usuarioLogado = !empty($_SESSION['user']['id']);
                         <input
                             type="hidden"
                             name="csrf"
-                            value="<?= e($_SESSION['csrf'] ??= bin2hex(random_bytes(32))) ?>"
+                            value="<?= e(csrf_token()) ?>"
                         >
 
                         <button

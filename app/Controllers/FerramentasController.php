@@ -50,8 +50,8 @@ class FerramentasController
     public function agua(): void
     {
         $title = 'Quanta agua beber?';
-        if (session_status() !== PHP_SESSION_ACTIVE) {
-            session_start();
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            require_csrf();
         }
 
         $today = date('Y-m-d');

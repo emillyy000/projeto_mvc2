@@ -1,121 +1,98 @@
 <?php
+
+declare(strict_types=1);
+
 namespace App\Controllers;
 
 use App\Models\User;
 use App\Validators\UserValidator;
+use PDOException;
 
 class UserController
 {
     public function index(): void
     {
-	
-        $this->render('user/index', [
-            'title' => 'Usuários',
-            'user' => User::all(),
-        ]);
+        $this->render('user/index', ['title' => 'NutriUp - Seu site de nutrição']);
     }
+
     public function show(string $id = ''): void
     {
-        $user =  User::find((int) $id);
-        if (!$user) {
+        if ((string) require_user_id() !== $id) {
             http_response_code(404);
             exit('Usuário não encontrado');
         }
-        $this->render('user/index', [
-            'title' => 'Usuário',
-            'user' => [$user],
-        ]);
+
+        redirect('profile');
     }
 
     public function create(): void
     {
-        $this->render('user/form', [
-            'title'  => 'Novo usuário',
-            'errors' => [],
-            'old'    => [],
-            'csrf'   => $this->csrfToken(),
-        ]);
+        $this->renderForm();
     }
 
-    
     public function store(): void
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Allow: POST');
             http_response_code(405);
             exit('Método não permitido');
         }
-        $this->checkCsrf();
+        require_csrf();
 
-        $input = [
-            'name' => trim($_POST['name'] ?? ''),
-            'email' => trim($_POST['email'] ?? ''),
-            'cpf' => preg_replace('/\D/', '', $_POST['cpf'] ?? ''),
-            'birth_date' => trim($_POST['birth_date'] ?? ''),
-        ];
-        $password = (string) ($_POST['password'] ?? '');
-        $partes = preg_split('/\s+/u', $input['name'], 2);
-        $nome = $partes[0] ?? '';
-        $sobrenome = $partes[1] ?? '';
+        $input = [];
+        foreach (['name', 'email', 'cpf', 'birth_date', 'gender', 'weight', 'height', 'address'] as $field) {
+            $value = $_POST[$field] ?? '';
+            $input[$field] = is_string($value) ? trim($value) : '';
+        }
 
-        $errors = (new UserValidator())->validate($input + ['password' => $password]);
-        if ($sobrenome === '') {
-            $errors['name'] = 'Informe nome e sobrenome.';
-        }
-        if (strlen($input['cpf']) !== 11) {
-            $errors['cpf'] = 'Informe um CPF com 11 dígitos.';
-        }
-        $data = \DateTimeImmutable::createFromFormat('!Y-m-d', $input['birth_date']);
-        if (!$data || $data->format('Y-m-d') !== $input['birth_date'] || $data > new \DateTimeImmutable('today')) {
-            $errors['birth_date'] = 'Informe uma data válida.';
-        }
+        $password = $_POST['password'] ?? '';
+        $password = is_string($password) ? $password : '';
+        [$firstName, $lastName] = array_pad(preg_split('/\s+/u', $input['name'], 2) ?: [], 2, '');
+        $user = array_replace($input, ['name' => $firstName, 'last_name' => $lastName]);
+
+        $errors = (new UserValidator())->validate($user, $password);
         if (!isset($errors['email']) && User::emailExists($input['email'])) {
             $errors['email'] = 'Este e-mail já está cadastrado.';
         }
 
         if ($errors) {
-            http_response_code(422);
-            $this->render('user/form', [
-                'title' => 'Novo usuário',
-                'errors' => $errors,
-                'old' => $input,
-                'csrf' => $this->csrfToken(),
-            ]);
+            $this->renderForm($input, $errors);
             return;
         }
 
-        $id = User::create(
-            $nome,
-            $sobrenome,
-            $input['email'],
-            $input['cpf'],
-            $input['birth_date'],
-            $password
-        );
-        session_regenerate_id(true);
-        $_SESSION['user'] = [
-            'id' => $id,
-            'name' => $nome,
-            'last_name' => $sobrenome,
-            'email' => $input['email'],
-        ];
-        header('Location: ' . url('profile'));
-        exit;
-    }
+        $user['weight'] = str_replace(',', '.', $input['weight']);
+        $user['height'] = (int) $input['height'];
+        $user['cpf'] = $input['cpf'] === '' ? null : str_replace(['.', '-'], '', $input['cpf']);
 
-    private function csrfToken(): string
-    {
-        session_status() === PHP_SESSION_NONE && session_start();
-        $_SESSION['csrf'] = $_SESSION['csrf'] ?? bin2hex(random_bytes(32));
-        return $_SESSION['csrf'];
-    }
+        try {
+            $id = User::create($user, $password);
+        } catch (PDOException $error) {
+            // The unique index also rejects concurrent attempts after the lookup.
+            if ((int) ($error->errorInfo[1] ?? 0) !== 1062) {
+                throw $error;
+            }
 
-    private function checkCsrf(): void
-    {
-        session_status() === PHP_SESSION_NONE && session_start();
-        if (!hash_equals($_SESSION['csrf'] ?? '', $_POST['csrf'] ?? '')) {
-            http_response_code(403);
-            exit('Token inválido');
+            $this->renderForm($input, ['email' => 'Este e-mail já está cadastrado.']);
+            return;
         }
+
+        sign_in($id, $firstName, $lastName);
+        redirect('profile');
+    }
+
+    private function renderForm(array $old = [], array $errors = []): void
+    {
+        if ($errors) {
+            http_response_code(422);
+        }
+
+        $this->render('user/form', [
+            'title' => 'Novo usuário',
+            'old' => $old,
+            'errors' => $errors,
+            'genders' => UserValidator::GENDERS,
+            'csrf' => csrf_token(),
+        ]);
     }
 
     private function render(string $view, array $data = []): void
@@ -130,7 +107,6 @@ class UserController
         };
 
         $content = $renderFile($base . $view . '.php', $data);
-        $vars = $data + ['content' => $content];
-        echo $renderFile($base . 'layouts/main.php', $vars);
+        echo $renderFile($base . 'layouts/main.php', $data + ['content' => $content]);
     }
 }
