@@ -38,7 +38,7 @@ class Wellness
 
     public static function meals(int $user, string $date): array
     {
-        return self::query('SELECT id, meal_date, category, foods, notes FROM food_diary_entries
+        return self::query('SELECT id, meal_date, category, foods, notes, created_at FROM food_diary_entries
             WHERE user_id = ? AND meal_date = ? ORDER BY category, id', [$user, $date])->fetchAll();
     }
 

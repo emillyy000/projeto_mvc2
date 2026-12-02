@@ -455,3 +455,180 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   }
 });
+
+// Painel: hidratação confirmada pelo servidor, gráfico acessível e carrossel.
+document.addEventListener("DOMContentLoaded", function () {
+  const dashboard = document.querySelector("[data-dashboard]");
+  if (!dashboard) return;
+
+  const feedback = dashboard.querySelector("[data-dashboard-feedback]");
+  for (const form of dashboard.querySelectorAll("[data-water-form]")) {
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const button = event.submitter || form.querySelector('button[name="acao"]');
+      if (!button || button.disabled) return;
+      button.disabled = true;
+      button.setAttribute("aria-busy", "true");
+      try {
+        const fields = new FormData(form);
+        fields.set("acao", button.value);
+        const response = await fetch(form.action, {
+          method: "POST", body: fields, credentials: "same-origin",
+          headers: { Accept: "application/json" }
+        });
+        if (!response.ok) throw new Error("server");
+        const result = await response.json();
+        const count = Number(result.cups);
+        if (!Number.isFinite(count) || count < 0) throw new Error("invalid");
+        const goal = Number(dashboard.dataset.hydrationGoal) || 0;
+        const ring = dashboard.querySelector('[data-ring="hydration"]');
+        const label = dashboard.querySelector("[data-cup-count]");
+        if (label) label.textContent = String(count);
+        const heroCount = dashboard.querySelector("[data-dashboard-water-summary]");
+        if (heroCount) heroCount.textContent = count + (count === 1 ? " copo de água" : " copos de água");
+        if (ring) {
+          const percent = goal ? Math.min(100, Math.round(count * 100 / goal)) : 0;
+          ring.style.setProperty("--ring-progress", percent + "%");
+          ring.setAttribute("aria-valuenow", String(count));
+          ring.setAttribute("aria-valuemax", String(goal || 99));
+          ring.setAttribute("aria-label", goal ? "Hidratação: " + count + " de " + goal + " copos" : count + " copos registrados");
+        }
+        const hydrationHeading = dashboard.querySelector(".hydration-copy h3");
+        const hydrationText = dashboard.querySelector(".hydration-copy p");
+        if (goal && hydrationHeading) hydrationHeading.textContent = Math.min(100, Math.round(count * 100 / goal)) + "% da referência";
+        if (goal && hydrationText) hydrationText.textContent = count + " de " + goal + " copos · referência do app";
+        feedback.removeAttribute("data-error");
+        feedback.textContent = result.message || "Água registrada.";
+      } catch {
+        feedback.textContent = "Não foi possível registrar a água agora. Confira sua conexão e tente novamente.";
+        feedback.setAttribute("data-error", "");
+      } finally {
+        button.disabled = false;
+        button.removeAttribute("aria-busy");
+        button.removeAttribute("data-busy-button");
+        form.removeAttribute("aria-busy");
+        form.removeAttribute("data-submitting");
+      }
+    });
+  }
+
+  const dataElement = dashboard.querySelector("[data-chart-data]");
+  const svg = dashboard.querySelector("[data-dashboard-chart]");
+  const tooltip = dashboard.querySelector("[data-chart-tooltip]");
+  const summary = dashboard.querySelector("[data-chart-summary]");
+  const textSummary = dashboard.querySelector("[data-chart-text-summary]");
+  if (dataElement && svg) {
+    let data = {};
+    try { data = JSON.parse(dataElement.textContent); } catch { data = {}; }
+    const metricButtons = [...dashboard.querySelectorAll("[data-chart-metric]")];
+    const periodButtons = [...dashboard.querySelectorAll("[data-chart-period]")];
+    let metric = metricButtons.find((button) => button.getAttribute("aria-pressed") === "true")?.dataset.chartMetric || metricButtons[0]?.dataset.chartMetric;
+    let period = 7;
+    const NS = "http://www.w3.org/2000/svg";
+    const make = (name, attributes = {}) => {
+      const node = document.createElementNS(NS, name);
+      for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, String(value));
+      return node;
+    };
+    const hideTooltip = () => { if (tooltip) tooltip.hidden = true; };
+
+    function renderChart() {
+      if (!metric || !data[metric]) return;
+      const item = data[metric];
+      const points = item.days.slice(-period);
+      const values = points.map((point) => Number(point.value) || 0);
+      const maxValue = Math.max(1, ...values);
+      const scaleMax = Math.ceil(maxValue / (maxValue <= 5 ? 1 : maxValue <= 20 ? 2 : 5)) * (maxValue <= 5 ? 1 : maxValue <= 20 ? 2 : 5);
+      const left = 48, right = 16, top = 18, bottom = 34, width = 760 - left - right, height = 280 - top - bottom;
+      const x = (index) => left + (points.length <= 1 ? width / 2 : index * width / (points.length - 1));
+      const y = (value) => top + height - value / scaleMax * height;
+      svg.replaceChildren();
+      svg.setAttribute("aria-label", item.label + " nos últimos " + period + " dias");
+      const defs = make("defs");
+      const gradient = make("linearGradient", { id: "dashboard-chart-gradient", x1: "0", y1: "0", x2: "0", y2: "1" });
+      gradient.append(make("stop", { offset: "0%", "stop-color": "#BD7D68", "stop-opacity": ".32" }));
+      gradient.append(make("stop", { offset: "100%", "stop-color": "#F6DCCD", "stop-opacity": ".03" }));
+      defs.append(gradient); svg.append(defs);
+
+      for (let tick = 0; tick <= 4; tick++) {
+        const value = scaleMax * tick / 4;
+        const position = y(value);
+        svg.append(make("line", { x1: left, y1: position, x2: 760 - right, y2: position, class: "chart-grid-line" }));
+        const label = make("text", { x: left - 10, y: position + 4, "text-anchor": "end", class: "chart-axis-label" });
+        label.textContent = String(Math.round(value)); svg.append(label);
+      }
+      const labelStep = period === 7 ? 1 : 5;
+      points.forEach((point, index) => {
+        if (index % labelStep !== 0 && index !== points.length - 1) return;
+        const text = make("text", { x: x(index), y: 272, "text-anchor": "middle", class: "chart-axis-label" });
+        text.textContent = point.label; svg.append(text);
+      });
+
+      const coords = points.map((point, index) => [x(index), y(Number(point.value) || 0)]);
+      if (!values.some((value) => value > 0)) {
+        const empty = make("text", { x: 380, y: 145, "text-anchor": "middle", class: "chart-axis-label" });
+        empty.textContent = "Sem registros neste período"; svg.append(empty);
+      } else {
+        const linePath = coords.map(([px, py], index) => (index ? "L" : "M") + px + " " + py).join(" ");
+        const area = linePath + " L " + coords.at(-1)[0] + " " + (top + height) + " L " + coords[0][0] + " " + (top + height) + " Z";
+        svg.append(make("path", { d: area, class: "chart-area" }));
+        svg.append(make("path", { d: linePath, class: "chart-line", pathLength: 1 }));
+        coords.forEach(([px, py], index) => {
+          const point = points[index];
+          const circle = make("circle", { cx: px, cy: py, r: 4, class: "chart-point", tabindex: "0", role: "img", "aria-label": point.label + ": " + point.value + " " + item.unit.toLowerCase() });
+          const show = () => {
+            if (!tooltip) return;
+            tooltip.textContent = point.label + " · " + point.value + " " + item.unit.toLowerCase();
+            tooltip.hidden = false;
+            const wrapper = svg.parentElement.getBoundingClientRect();
+            const rect = circle.getBoundingClientRect();
+            tooltip.style.left = (rect.left + rect.width / 2 - wrapper.left) + "px";
+            tooltip.style.top = (rect.top - wrapper.top) + "px";
+          };
+          circle.addEventListener("pointerenter", show);
+          circle.addEventListener("pointerleave", hideTooltip);
+          circle.addEventListener("focus", show);
+          circle.addEventListener("blur", hideTooltip);
+          circle.addEventListener("click", show);
+          svg.append(circle);
+        });
+      }
+
+      const total = values.reduce((sum, value) => sum + value, 0);
+      const daysWithRecords = values.filter((value) => value > 0).length;
+      const periodText = period === 7 ? "últimos 7 dias" : "últimos 30 dias";
+      const summaryText = total
+        ? periodText + ": " + total + " " + item.unit.toLowerCase() + " registrados em " + daysWithRecords + (daysWithRecords === 1 ? " dia." : " dias.")
+        : "Nenhum registro de " + item.label.toLowerCase() + " nos " + (period === 7 ? "últimos 7 dias." : "últimos 30 dias.");
+      dashboard.querySelector("[data-chart-unit]").textContent = item.unit + " por dia";
+      if (summary) summary.textContent = summaryText;
+      if (textSummary) {
+        textSummary.replaceChildren();
+        points.forEach((point) => {
+          const row = document.createElement("li");
+          row.textContent = point.label + ": " + point.value + " " + item.unit.toLowerCase();
+          textSummary.append(row);
+        });
+      }
+    }
+
+    metricButtons.forEach((button) => button.addEventListener("click", () => {
+      metric = button.dataset.chartMetric;
+      metricButtons.forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
+      renderChart();
+    }));
+    periodButtons.forEach((button) => button.addEventListener("click", () => {
+      period = Number(button.dataset.chartPeriod) === 30 ? 30 : 7;
+      periodButtons.forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
+      renderChart();
+    }));
+    renderChart();
+  }
+
+  const carousel = dashboard.querySelector("[data-recipe-carousel]");
+  if (carousel) {
+    const behavior = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+    dashboard.querySelector("[data-carousel-prev]")?.addEventListener("click", () => carousel.scrollBy({ left: -carousel.clientWidth * .78, behavior }));
+    dashboard.querySelector("[data-carousel-next]")?.addEventListener("click", () => carousel.scrollBy({ left: carousel.clientWidth * .78, behavior }));
+  }
+});
