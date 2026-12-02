@@ -1013,7 +1013,10 @@ body:has(.rotina-alerts article) .site-toasts { bottom: auto; top: 12px; }
 .dashboard-content-picks { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .7rem; margin-top: .4rem; }
 .dashboard-content-pick { display: grid; grid-template-columns: 74px minmax(0,1fr); min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 17px; background: var(--paper); text-decoration: none; transition: transform var(--medium) var(--ease),box-shadow var(--medium) var(--ease); }
 .dashboard-content-pick:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); }
-.dashboard-content-pick img { width: 74px; height: 100%; min-height: 82px; object-fit: cover; }
+.dashboard-content-icon { display: grid; place-items: center; width: 74px; min-height: 82px; background: linear-gradient(145deg,#F1D1C2,#F9E9DF); color: var(--terra-deep); }
+.dashboard-content-pick:nth-child(2) .dashboard-content-icon { background: linear-gradient(145deg,#F8E6D1,#FCF2E7); }
+.dashboard-content-pick:nth-child(3) .dashboard-content-icon { background: linear-gradient(145deg,#EFDAD3,#F8ECE6); }
+.dashboard-content-icon .nutri-icon { width: 1.8rem; height: 1.8rem; stroke-width: 1.65; }
 .dashboard-content-pick > span { display: grid; align-content: center; gap: .22rem; padding: .55rem .65rem; }
 .dashboard-content-pick small { color: var(--muted-brown); font-size: .64rem; }
 .dashboard-content-pick strong { display: -webkit-box; overflow: hidden; color: var(--ink); font-size: .75rem; line-height: 1.25; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
@@ -1088,7 +1091,7 @@ body:has(.rotina-alerts article) .site-toasts { bottom: auto; top: 12px; }
     .dashboard-carousel-actions .dashboard-text-link { margin-right: auto; }
     .dashboard-recipe-carousel { grid-auto-columns: minmax(205px,84%); }
     .dashboard-content-pick { grid-template-columns: 82px minmax(0,1fr); }
-    .dashboard-content-pick img { width: 82px; }
+    .dashboard-content-icon { width: 82px; }
     .dashboard-chart-card { padding: .8rem; }
     .dashboard-chart { height: 205px; }
     .dashboard-chart-meta { align-items: start; }

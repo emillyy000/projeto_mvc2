@@ -173,9 +173,10 @@ $metricLabels = ['agua' => 'Hidratação', 'habitos' => 'Hábitos', 'refeicoes' 
         <?php $savedFavorites = ['receita' => array_fill_keys(array_keys($savedRecipeKeys), true)]; $favoriteQuery = []; $inDialog = true; ?>
         <?php foreach ($recipes as $key => $recipe): ?><template data-recipe-template="<?= e($key) ?>"><?php require __DIR__ . '/../receitas/details.php'; ?></template><?php endforeach; ?>
         <?php $articles = array_slice(Catalog::articles(), 0, 3, true); ?>
+        <?php $articleIcons = ['conteudo-01' => 'chef', 'conteudo-02' => 'clock', 'conteudo-03' => 'scale']; ?>
         <div class="dashboard-content-picks" aria-label="Conteúdos selecionados">
-            <?php foreach ($articles as $key => [$articleTitle, $image]): ?>
-                <a class="dashboard-content-pick" href="<?= e(url('conteudos#' . $key)) ?>"><img src="<?= e(asset('img/' . $image)) ?>" alt="" loading="lazy"><span><small>Para ler quando quiser</small><strong><?= e($articleTitle) ?></strong><span>Ver conteúdo <?= nutri_icon('arrow') ?></span></span></a>
+            <?php foreach ($articles as $key => [$articleTitle]): ?>
+                <a class="dashboard-content-pick" href="<?= e(url('conteudos#' . $key)) ?>"><span class="dashboard-content-icon" aria-hidden="true"><?= nutri_icon($articleIcons[$key] ?? 'book') ?></span><span><small>Para ler quando quiser</small><strong><?= e($articleTitle) ?></strong><span>Ver conteúdo <?= nutri_icon('arrow') ?></span></span></a>
             <?php endforeach; ?>
         </div>
     </section>
