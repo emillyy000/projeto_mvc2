@@ -112,12 +112,13 @@ class ProfileController
         header('Cache-Control: private, no-store');
         $reference = User::findAvatarReference($id);
         $path = ProfileAvatar::path($reference);
-        if ($path === null || get_text($_GET, 'v') !== $reference) {
+        $mime = $reference !== null ? ProfileAvatar::mimeType($reference) : null;
+        if ($path === null || $mime === null || get_text($_GET, 'v') !== $reference) {
             http_response_code(404);
             return;
         }
 
-        header('Content-Type: image/jpeg');
+        header('Content-Type: ' . $mime);
         header('X-Content-Type-Options: nosniff');
         readfile($path);
     }

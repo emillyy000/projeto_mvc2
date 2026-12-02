@@ -18,12 +18,23 @@ final class ProfileAvatar
 
     public static function path(?string $reference): ?string
     {
-        if ($reference === null || !preg_match('/\A[a-f0-9]{64}\.jpg\z/', $reference)) {
+        if ($reference === null || !preg_match('/\A(?:[a-f0-9]{64}|[a-f0-9]{64}\.jpg)\z/', $reference)) {
             return null;
         }
 
         $path = self::DIRECTORY . '/' . $reference;
         return is_file($path) && !is_link($path) ? $path : null;
+    }
+
+    public static function mimeType(string $reference): ?string
+    {
+        $path = self::path($reference);
+        if ($path === null) {
+            return null;
+        }
+
+        $mime = (new \finfo(FILEINFO_MIME_TYPE))->file($path);
+        return in_array($mime, ['image/jpeg', 'image/png', 'image/webp'], true) ? $mime : null;
     }
 
     public static function store(array $upload): string
@@ -43,7 +54,7 @@ final class ProfileAvatar
         }
 
         if (!function_exists('imagecreatefromstring')) {
-            throw new RuntimeException('Processamento de imagem indisponível.');
+            return self::storeOriginal($tmp);
         }
 
         $source = @imagecreatefromstring(file_get_contents($tmp));
@@ -81,6 +92,23 @@ final class ProfileAvatar
             self::remove($reference);
             throw new RuntimeException('Falha ao gravar a imagem.');
         }
+        return $reference;
+    }
+
+    private static function storeOriginal(string $tmp): string
+    {
+        $reference = bin2hex(random_bytes(32));
+        $path = self::DIRECTORY . '/' . $reference;
+        if (!@move_uploaded_file($tmp, $path)) {
+            throw new RuntimeException('Armazenamento de avatares indisponível.');
+        }
+
+        @chmod($path, 0600);
+        if (!is_file($path) || (filesize($path) ?: 0) < 1) {
+            self::remove($reference);
+            throw new RuntimeException('Falha ao gravar a imagem.');
+        }
+
         return $reference;
     }
 
