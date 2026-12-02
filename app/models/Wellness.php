@@ -67,17 +67,26 @@ class Wellness
 
     public static function habits(): array
     {
-        return self::query('SELECT id, name, description FROM habits WHERE active = 1 ORDER BY id')->fetchAll();
+        if (!self::available('habits')) {
+            return [];
+        }
+        return self::query("SELECT id, name, '' AS description FROM habits WHERE active = 1 ORDER BY id")->fetchAll();
     }
 
     public static function completedHabits(int $user, string $date): array
     {
+        if (!self::available('habit_records') || !self::available('habits')) {
+            return [];
+        }
         return self::query('SELECT h.id, h.name FROM habit_records r JOIN habits h ON h.id = r.habit_id
             WHERE r.user_id = ? AND r.habit_date = ? AND r.completed = 1 ORDER BY h.id', [$user, $date])->fetchAll();
     }
 
     public static function setHabit(int $user, int $habit, string $date, bool $done): void
     {
+        if (!self::available('habit_records') || !self::available('habits')) {
+            return;
+        }
         self::query('INSERT INTO habit_records (user_id, habit_id, habit_date, completed)
             SELECT ?, id, ?, ? FROM habits WHERE id = ? AND active = 1
             ON DUPLICATE KEY UPDATE completed = ?', [$user, $date, (int) $done, $habit, (int) $done]);
@@ -85,18 +94,27 @@ class Wellness
 
     public static function cups(int $user, string $date): int
     {
+        if (!self::available('hydration_records')) {
+            return 0;
+        }
         return (int) self::query('SELECT cups_completed FROM hydration_records WHERE user_id = ? AND record_date = ?',
             [$user, $date])->fetchColumn();
     }
 
     public static function setCups(int $user, string $date, int $count): void
     {
+        if (!self::available('hydration_records')) {
+            return;
+        }
         self::query('INSERT INTO hydration_records (user_id, record_date, cups_completed) VALUES (?, ?, ?)
             ON DUPLICATE KEY UPDATE cups_completed = ?', [$user, $date, $count, $count]);
     }
 
     public static function changeCups(int $user, string $date, int $delta): void
     {
+        if (!self::available('hydration_records')) {
+            return;
+        }
         self::query('INSERT INTO hydration_records (user_id, record_date, cups_completed) VALUES (?, ?, ?)
             ON DUPLICATE KEY UPDATE cups_completed = GREATEST(0, LEAST(99, COALESCE(cups_completed, 0) + ?))',
             [$user, $date, max(0, $delta), $delta]);
@@ -104,6 +122,13 @@ class Wellness
 
     public static function activity(int $user, string $from, string $through): array
     {
+        if (!self::available('hydration_records') || !self::available('habit_records')) {
+            return [
+                "Refei\u{00E7}\u{00F5}es" => [],
+                "Copos de \u{00E1}gua" => [],
+                "H\u{00E1}bitos conclu\u{00ED}dos" => [],
+            ];
+        }
         $params = [$user, $from, $through];
         $meals = self::available('food_diary_entries') ? self::query(
             'SELECT meal_date, COUNT(*) FROM food_diary_entries WHERE user_id = ? AND meal_date BETWEEN ? AND ? GROUP BY meal_date',
