@@ -1181,8 +1181,9 @@ body:has(.rotina-alerts article) .site-toasts { bottom: auto; top: 12px; }
 .perfil-page .pf-full-name { margin-top: .52rem; color: #fff0e5; }
 .perfil-page .pf-dashboard { margin-top: 1rem; color: #fffaf4; background: #6e3b3780; border-color: #f9d4bf77; }
 .perfil-page .pf-dashboard:hover { background: #6e3b37; color: #fffaf4; }
+.perfil-page .pf-avatar-control { position: relative; justify-self: start; }
 .perfil-page .pf-avatar-trigger {
-    position: relative; padding: 0; border: 0; border-radius: 50%; background: transparent;
+    position: absolute; inset: 0; padding: 0; border: 0; border-radius: 50%; background: transparent;
 }
 .perfil-page .pf-avatar {
     position: relative; display: grid; place-items: center; overflow: hidden;
@@ -1200,7 +1201,7 @@ body:has(.rotina-alerts article) .site-toasts { bottom: auto; top: 12px; }
     background: #4e282a38; opacity: 0; transition: opacity .24s;
 }
 .perfil-page .pf-avatar-trigger:is(:hover, :focus-visible)::after { opacity: 1; }
-.perfil-page .pf-avatar-trigger:is(:hover, :focus-visible) .pf-avatar { box-shadow: 0 10px 26px #48221f6b; }
+.perfil-page .pf-avatar-control:has(.pf-avatar-trigger:is(:hover, :focus-visible)) .pf-avatar { box-shadow: 0 10px 26px #48221f6b; }
 .perfil-page .pf-avatar-edit {
     position: absolute; z-index: 1; right: -3px; bottom: 2px; display: grid; place-items: center;
     width: 34px; height: 34px; border-radius: 50%; border: 2px solid #f8d9c5; background: #fff1e3; color: var(--pf-deep);

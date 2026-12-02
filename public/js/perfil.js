@@ -44,7 +44,9 @@
         }
     }, true);
     if (originalImage && heroImage.complete && !heroImage.naturalWidth) heroImage.hidden = true;
+    heroImage.addEventListener('load', () => { heroImage.hidden = false; });
     preview.addEventListener('load', () => {
+        preview.hidden = false;
         if (objectUrl && !reducedMotion.matches) {
             preview.animate([{transform: 'scale(.94)'}, {transform: 'scale(1)'}], {duration: 220, easing: 'ease-out'});
         }

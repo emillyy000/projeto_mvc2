@@ -26,11 +26,14 @@ $renderAvatar = static function () use ($initials, $avatarUrl): void { ?>
 <?php }; ?>
 <section class="perfil-page">
     <header class="pf-hero">
-        <button type="button" class="pf-avatar-trigger" data-perfil-edit aria-label="Editar foto do perfil" aria-haspopup="dialog" hidden>
+        <div class="pf-avatar-control">
             <?php $renderAvatar(); ?>
-            <span class="pf-avatar-edit"><?= nutri_icon('edit') ?></span>
-        </button>
-        <noscript><?php $renderAvatar(); ?></noscript>
+            <?php if ($profileCustomizationReady): ?>
+                <button type="button" class="pf-avatar-trigger" data-perfil-edit aria-label="Editar foto do perfil" aria-haspopup="dialog" hidden>
+                    <span class="pf-avatar-edit" aria-hidden="true"><?= nutri_icon('edit') ?></span>
+                </button>
+            <?php endif; ?>
+        </div>
         <div class="pf-hero-copy">
             <p class="pf-kicker"><?= nutri_icon('sparkle') ?> Meu perfil</p>
             <h1>Olá, <span data-perfil-name><?= e($visibleName) ?></span>!</h1>
