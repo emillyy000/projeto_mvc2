@@ -1,9 +1,10 @@
 <?php
+$chartRoute = $chartRoute ?? 'profile';
 $activePeriod = get_text($_GET, 'periodo') === '30' ? 30 : 7;
 $activeMetric = get_text($_GET, 'metrica');
 $activeMetric = isset($progress[$activeMetric]) ? $activeMetric : array_key_first($progress);
 ?>
-<section class="pf-surface pf-activity" id="progresso" data-perfil-chart data-period="<?= $activePeriod ?>" data-metric="<?= e($activeMetric) ?>" aria-labelledby="pf-activity-title">
+<section class="pf-surface pf-activity" id="progresso" data-activity-chart data-period="<?= $activePeriod ?>" data-metric="<?= e($activeMetric) ?>" aria-labelledby="pf-activity-title">
     <header class="pf-section-head">
         <div>
             <h2 id="pf-activity-title">Minha atividade</h2>
@@ -11,14 +12,14 @@ $activeMetric = isset($progress[$activeMetric]) ? $activeMetric : array_key_firs
         </div>
         <nav class="pf-periods" aria-label="Período do gráfico">
             <?php foreach ([7, 30] as $period): ?>
-                <a data-pf-period="<?= $period ?>" href="<?= e(routine_url('profile', ['periodo' => $period, 'metrica' => $activeMetric])) ?>#progresso"
+                <a data-pf-period="<?= $period ?>" href="<?= e(routine_url($chartRoute, ['periodo' => $period, 'metrica' => $activeMetric])) ?>#progresso"
                     <?= $activePeriod === $period ? 'aria-current="true"' : '' ?>><?= $period ?> dias</a>
             <?php endforeach; ?>
         </nav>
     </header>
     <nav class="pf-metrics" aria-label="Dados do gráfico">
         <?php foreach ($progress as $key => $metric): ?>
-            <a data-pf-metric="<?= e($key) ?>" href="<?= e(routine_url('profile', ['periodo' => $activePeriod, 'metrica' => $key])) ?>#progresso"
+            <a data-pf-metric="<?= e($key) ?>" href="<?= e(routine_url($chartRoute, ['periodo' => $activePeriod, 'metrica' => $key])) ?>#progresso"
                 <?= $activeMetric === $key ? 'aria-current="true"' : '' ?>><?= nutri_icon($metric['icon']) ?> <?= e($metric['label']) ?></a>
         <?php endforeach; ?>
     </nav>
@@ -113,3 +114,4 @@ $activeMetric = isset($progress[$activeMetric]) ? $activeMetric : array_key_firs
         </div>
     <?php endforeach; endforeach; ?>
 </section>
+<script src="<?= e(asset('js/activity-chart.js')) ?>" defer></script>

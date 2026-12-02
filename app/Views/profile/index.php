@@ -85,7 +85,7 @@ $renderAvatar = static function () use ($initials, $avatarUrl): void { ?>
         </div>
     </section>
 
-    <?php require __DIR__ . '/activity.php'; ?>
+    <?php require __DIR__ . '/../components/activity-chart.php'; ?>
 
     <div class="pf-bottom">
         <section class="pf-surface pf-personal" aria-labelledby="pf-personal-title">

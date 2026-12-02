@@ -1,21 +1,31 @@
-<?php use App\Models\Wellness; ?>
-<section class="rotina-page calendario-page">
-    <header class="rotina-hero">
-        <div><span class="page-kicker"><?= nutri_icon('calendar') ?> Minha rotina</span><h1>Calendário de hábitos</h1><p>Escolha um dia para registrar seus hábitos e acompanhar a hidratação.</p></div>
-        <a class="rotina-button secondary" href="<?= e(url('evolucao')) ?>">Ver minha evolução →</a>
-    </header>
+<?php
+use App\Models\Wellness;
+
+$hero = [
+    'icon' => 'calendar', 'label' => 'Minha rotina', 'title' => 'Calendário de hábitos',
+    'description' => 'Escolha um dia para registrar seus hábitos e acompanhar a hidratação.',
+    'image' => 'habitos', 'action' => [url('evolucao'), 'Ver minha evolução', 'chart'],
+];
+$month = Wellness::MONTHS[(int) $first->format('n') - 1];
+$stats = [
+    ['Frequência', count($completed), 'Dias com hábitos concluídos', 'calendar', 'habitos'],
+    ['Hábitos', array_sum($completed), 'Total de hábitos concluídos', 'check', 'frutas'],
+    ['Hidratação', count(array_filter($water)), 'Dias com hidratação registrada', 'water', 'agua'],
+];
+?>
+<section class="rotina-page calendario-page wellness-redesign">
+    <?php require __DIR__ . '/../components/wellness-hero.php'; ?>
     <?php if ($message !== ''): ?><p class="rotina-notice" role="status"><?= e($message) ?></p><?php endif; ?>
     <?php if ($error !== ''): ?><p class="rotina-notice" role="alert"><?= e($error) ?></p><?php endif; ?>
-    <div class="rotina-metrics" aria-label="Consistência no mês">
-        <div class="rotina-card"><b><?= count($completed) ?></b><span>Dias com hábitos concluídos</span></div>
-        <div class="rotina-card"><b><?= array_sum($completed) ?></b><span>Total de hábitos concluídos</span></div>
-        <div class="rotina-card"><b><?= count(array_filter($water)) ?></b><span>Dias com hidratação registrada</span></div>
-    </div>
+    <section class="wellness-overview" aria-labelledby="calendario-resumo">
+        <h2 id="calendario-resumo">Resumo de <?= e(mb_strtolower($month, 'UTF-8')) ?></h2>
+        <?php require __DIR__ . '/../components/wellness-stats.php'; ?>
+    </section>
     <div class="rotina-split">
-        <section class="rotina-card">
+        <section class="rotina-card wellness-calendar" aria-labelledby="calendar-month">
             <header class="rotina-toolbar">
                 <a class="rotina-button secondary" href="<?= e(routine_url('calendario', ['data' => $first->modify('-1 month')->format('Y-m-d')])) ?>" aria-label="Mês anterior">←</a>
-                <h2><?= e(Wellness::MONTHS[(int) $first->format('n') - 1] . ' de ' . $first->format('Y')) ?></h2>
+                <h2 id="calendar-month"><?= e($month . ' de ' . $first->format('Y')) ?></h2>
                 <a class="rotina-button secondary" href="<?= e(routine_url('calendario', ['data' => $first->modify('+1 month')->format('Y-m-d')])) ?>" aria-label="Próximo mês">→</a>
             </header>
             <div class="calendario-grid">
@@ -31,13 +41,19 @@
                        href="<?= e(routine_url('calendario', ['data' => $key])) ?>#dia"
                        aria-label="<?= e($item->format('d/m/Y') . ', ' . $count . ' hábitos concluídos, ' . $cups . ' copos' . ($key === $date ? ', selecionado' : '')) ?>">
                         <?= (int) $item->format('j') ?>
-                        <?php if ($count || $cups): ?><small aria-hidden="true"><?= $count ? '✓' : '•' ?></small><?php endif; ?>
+                        <?php if ($count || $cups): ?>
+                            <span class="calendar-marks" aria-hidden="true"><?php if ($count): ?><?= nutri_icon('check') ?><?php endif; ?><?php if ($cups): ?><?= nutri_icon('water') ?><?php endif; ?></span>
+                        <?php endif; ?>
                     </a>
                 <?php endfor; ?>
             </div>
+            <div class="calendar-legend"><span><?= nutri_icon('check') ?> Hábitos concluídos</span><span><?= nutri_icon('water') ?> Hidratação registrada</span></div>
         </section>
-        <section class="rotina-card rotina-stack" id="dia">
-            <h2><?= e($day->format('d/m/Y')) ?></h2>
+        <section class="rotina-card rotina-stack wellness-day" id="dia" aria-labelledby="calendar-day">
+            <div class="wellness-panel-heading">
+                <span class="wellness-icon"><?= nutri_icon('calendar') ?></span>
+                <div><h2 id="calendar-day">Registros do dia</h2><time datetime="<?= e($date) ?>"><?= e($day->format('d/m/Y')) ?></time></div>
+            </div>
             <?php if ($day > $today): ?>
                 <p class="rotina-muted">Você poderá registrar hábitos quando este dia chegar.</p>
             <?php else: ?>
@@ -48,7 +64,7 @@
                         <input type="hidden" name="habito" value="<?= (int) $habit['id'] ?>">
                         <input type="hidden" name="concluido" value="<?= $done ? '0' : '1' ?>">
                         <button class="rotina-button secondary" name="acao" value="habito" aria-pressed="<?= $done ? 'true' : 'false' ?>">
-                            <span aria-hidden="true"><?= $done ? '✓' : '○' ?></span> <?= e($habit['name']) ?>
+                            <span class="calendar-habit-mark" aria-hidden="true"><?= $done ? nutri_icon('check') : '' ?></span> <?= e($habit['name']) ?>
                         </button>
                         <?php if ($habit['description']): ?><small><?= e($habit['description']) ?></small><?php endif; ?>
                     </form>
@@ -59,7 +75,7 @@
                     <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
                 </form>
             <?php endif; ?>
-            <a href="<?= e(url('ferramentas/agua')) ?>">Abrir ferramenta de hidratação →</a>
+            <a class="wellness-text-link" href="<?= e(url('ferramentas/agua')) ?>"><?= nutri_icon('water') ?> Abrir ferramenta de hidratação</a>
         </section>
     </div>
 </section>
