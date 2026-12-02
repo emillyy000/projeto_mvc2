@@ -91,6 +91,44 @@ class User
         }
     }
 
+    public static function deleteAccount(int $id, string $password): ?array
+    {
+        $db = Database::connect();
+        $avatarColumn = self::profileCustomizationAvailable() ? ', avatar_path' : ', NULL AS avatar_path';
+        $db->beginTransaction();
+        try {
+            $stmt = $db->prepare('SELECT password' . $avatarColumn . ' FROM users WHERE id = ? FOR UPDATE');
+            $stmt->execute([$id]);
+            $user = $stmt->fetch();
+            if (!$user || !password_verify($password, $user['password'])) {
+                $db->rollBack();
+                return null;
+            }
+
+            foreach (['habit_records', 'hydration_records', 'food_diary_entries', 'wellness_reminders', 'wellness_favorites'] as $table) {
+                if (!Wellness::available($table)) {
+                    continue;
+                }
+                $delete = $db->prepare('DELETE FROM ' . $table . ' WHERE user_id = ?');
+                $delete->execute([$id]);
+            }
+
+            $delete = $db->prepare('DELETE FROM users WHERE id = ?');
+            $delete->execute([$id]);
+            if ($delete->rowCount() !== 1) {
+                throw new \RuntimeException('Conta não encontrada durante a exclusão.');
+            }
+            $db->commit();
+
+            return ['avatar_path' => $user['avatar_path'] ?? null];
+        } catch (\Throwable $error) {
+            if ($db->inTransaction()) {
+                $db->rollBack();
+            }
+            throw $error;
+        }
+    }
+
     public static function emailExists(string $email): bool
     {
         $stmt = Database::connect()->prepare('SELECT 1 FROM users WHERE email = ?');

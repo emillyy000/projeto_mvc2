@@ -11,6 +11,7 @@ class AuthController
     public function login(): void
     {
         $email = '';
+        $accountDeleted = $_SERVER['REQUEST_METHOD'] === 'GET' && get_text($_GET, 'conta') === 'excluida';
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             require_csrf();

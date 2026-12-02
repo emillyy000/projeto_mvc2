@@ -139,6 +139,29 @@ $renderAvatar = static function () use ($initials, $avatarUrl): void { ?>
         </section>
     </div>
 
+    <section class="pf-surface pf-delete-zone" id="excluir-conta" aria-labelledby="pf-delete-title">
+        <div class="pf-delete-intro">
+            <p class="pf-kicker"><?= nutri_icon('user') ?> Configurações da conta</p>
+            <h2 id="pf-delete-title">Excluir conta</h2>
+            <p>Você pode encerrar sua conta e apagar seus registros pessoais do NutriUp. Essa ação é permanente.</p>
+        </div>
+        <details class="pf-delete-confirm">
+            <summary class="pf-button pf-danger">Excluir minha conta</summary>
+            <div class="pf-delete-panel">
+                <p><strong>Antes de continuar:</strong> seu perfil, registros de hábitos, hidratação, refeições, lembretes e favoritos serão removidos. Essa ação não pode ser desfeita.</p>
+                <?php if ($deleteError !== ''): ?><p class="pf-error" role="alert"><?= e($deleteError) ?></p><?php endif; ?>
+                <form action="<?= e(url('profile/delete')) ?>" method="post" class="pf-delete-form">
+                    <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
+                    <label for="pf-delete-password">Sua senha atual</label>
+                    <input type="password" id="pf-delete-password" name="current_password" autocomplete="current-password" required maxlength="4096">
+                    <label for="pf-delete-phrase">Digite <strong>EXCLUIR</strong> para confirmar</label>
+                    <input type="text" id="pf-delete-phrase" name="confirm_delete" autocomplete="off" autocapitalize="characters" required pattern="EXCLUIR" title="Digite EXCLUIR exatamente como aparece">
+                    <button type="submit" class="pf-button pf-danger-submit">Excluir conta e dados</button>
+                </form>
+            </div>
+        </details>
+    </section>
+
     <?php if ($profileCustomizationReady): ?>
     <dialog class="pf-dialog" id="pf-editor" aria-labelledby="pf-dialog-title" aria-describedby="pf-dialog-description">
         <form action="<?= e(url('profile/save')) ?>" method="post" enctype="multipart/form-data">

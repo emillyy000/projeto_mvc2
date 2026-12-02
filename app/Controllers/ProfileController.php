@@ -33,6 +33,8 @@ class ProfileController
         $completedToday = Wellness::completedHabits($id, $day);
 
         header('Cache-Control: private, no-store');
+        $deleteError = $_SESSION['profile_delete_error'] ?? '';
+        unset($_SESSION['profile_delete_error']);
         render_view('profile/index', [
             'title' => 'Meu perfil',
             'user' => $user,
@@ -43,7 +45,52 @@ class ProfileController
             'waterGoal' => $waterGoal,
             'habitGoal' => count($habits),
             'activeHabitsDone' => count(array_intersect($activeIds, array_column($completedToday, 'id'))),
+            'deleteError' => is_string($deleteError) ? $deleteError : '',
         ]);
+    }
+
+    public function delete(): void
+    {
+        $id = require_user_id();
+        require_post();
+
+        $confirmation = $_POST['confirm_delete'] ?? null;
+        $password = $_POST['current_password'] ?? null;
+        if ($confirmation !== 'EXCLUIR') {
+            $_SESSION['profile_delete_error'] = 'Digite EXCLUIR exatamente como aparece para confirmar.';
+            redirect('profile#excluir-conta');
+        }
+        if (!is_string($password) || $password === '' || strlen($password) > 4096) {
+            $_SESSION['profile_delete_error'] = 'Informe sua senha atual para continuar.';
+            redirect('profile#excluir-conta');
+        }
+
+        try {
+            $deleted = User::deleteAccount($id, $password);
+        } catch (Throwable $error) {
+            error_log('NutriUp exclusão de conta: ' . get_class($error) . ' em ' . basename($error->getFile()) . ':' . $error->getLine());
+            $_SESSION['profile_delete_error'] = 'Não foi possível excluir a conta agora. Seus dados continuam salvos.';
+            redirect('profile#excluir-conta');
+        }
+
+        if ($deleted === null) {
+            $_SESSION['profile_delete_error'] = 'A senha não confere. A conta não foi excluída.';
+            redirect('profile#excluir-conta');
+        }
+
+        ProfileAvatar::remove($deleted['avatar_path'] ?? null);
+        $_SESSION = [];
+        $cookie = session_get_cookie_params();
+        setcookie(session_name(), '', [
+            'expires' => time() - 3600,
+            'path' => $cookie['path'],
+            'domain' => $cookie['domain'],
+            'secure' => $cookie['secure'],
+            'httponly' => $cookie['httponly'],
+            'samesite' => $cookie['samesite'],
+        ]);
+        session_destroy();
+        redirect('auth/login?conta=excluida');
     }
 
     public function save(): void

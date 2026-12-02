@@ -1398,9 +1398,42 @@ html:has(.perfil-page .pf-dialog[open]) { overflow: hidden; }
     border-radius: 12px; color: #fff9ef; background: #6d4038; box-shadow: 0 8px 23px #392a2847;
     animation: dialog-in .25s ease both;
 }
+.perfil-page .pf-delete-zone {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 1rem 2rem;
+    border-color: #ead4ca; background: linear-gradient(135deg, #fffaf6, #fbf0e9);
+}
+.perfil-page .pf-delete-intro .pf-kicker {
+    display: inline-flex; align-items: center; gap: .4rem; margin-bottom: .35rem;
+    color: var(--pf-muted); font-size: .72rem; font-weight: 780; letter-spacing: .12em; text-transform: uppercase;
+}
+.perfil-page .pf-delete-intro h2 { font-size: clamp(1.25rem, 2.2vw, 1.65rem); }
+.perfil-page .pf-delete-intro > p:last-child { max-width: 60ch; margin-top: .3rem; color: var(--pf-muted); font-size: .9rem; }
+.perfil-page .pf-delete-confirm { width: min(100%, 390px); }
+.perfil-page .pf-delete-confirm summary { cursor: pointer; list-style: none; }
+.perfil-page .pf-delete-confirm summary::-webkit-details-marker { display: none; }
+.perfil-page .pf-danger, .perfil-page .pf-danger-submit {
+    border-color: #d7aaa0 !important; background: #fff3ed !important; color: #792f2a !important;
+}
+.perfil-page .pf-danger:hover { background: #f8e1d8 !important; }
+.perfil-page .pf-delete-panel {
+    margin-top: .8rem; padding: 1rem; border: 1px solid #efd4c9; border-radius: 15px; background: #fffaf6;
+}
+.perfil-page .pf-delete-panel > p { color: var(--pf-muted); font-size: .85rem; }
+.perfil-page .pf-delete-panel > p strong { color: var(--pf-ink); }
+.perfil-page .pf-delete-form { display: grid; gap: .4rem; margin-top: .85rem; }
+.perfil-page .pf-delete-form label { margin-top: .35rem; color: var(--pf-ink); font-size: .85rem; font-weight: 730; }
+.perfil-page .pf-delete-form input {
+    width: 100%; min-height: 44px; padding: .55rem .7rem; border: 1px solid #d8b7a9; border-radius: 10px;
+    background: #fffdfb; color: var(--pf-ink);
+}
+.perfil-page .pf-delete-form input:focus-visible { outline: 2px solid #99584e; outline-offset: 2px; }
+.perfil-page .pf-danger-submit { justify-self: start; margin-top: .5rem; min-height: 46px; font-weight: 760; }
+.perfil-page .pf-danger-submit:hover { background: #f3d8cf !important; }
 
 @media (max-width: 1080px) {
     .perfil-page .pf-bottom { grid-template-columns: minmax(0, 1fr); }
+    .perfil-page .pf-delete-zone { grid-template-columns: minmax(0, 1fr); }
+    .perfil-page .pf-delete-confirm { width: 100%; }
 }
 @media (max-width: 700px) {
     .perfil-page .pf-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }

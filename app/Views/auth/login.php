@@ -23,6 +23,10 @@
             <h1>Que bom ter você de volta</h1>
             <p>Entre para continuar de onde parou.</p>
 
+            <?php if (!empty($accountDeleted)): ?>
+                <p role="status" class="rotina-notice">Sua conta e os dados pessoais associados foram excluídos.</p>
+            <?php endif; ?>
+
             <?php if (isset($error)): ?>
                 <p role="alert" class="erro">
                     <?= e($error) ?>
