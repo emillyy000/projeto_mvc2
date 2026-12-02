@@ -9,6 +9,16 @@ $current = match ($route) {
 $account = $_SESSION['user'] ?? [];
 $signedIn = !empty($account['id']);
 $fullName = trim(($account['name'] ?? '') . ' ' . ($account['last_name'] ?? ''));
+$headerAvatarUrl = null;
+if ($signedIn) {
+    try {
+        $headerAvatarUrl = $current === 'profile'
+            ? ($avatarUrl ?? null)
+            : \App\Models\ProfileAvatar::url(\App\Models\User::findAvatarReference((int) $account['id']));
+    } catch (PDOException $error) {
+        error_log('NutriUp: não foi possível consultar a foto do cabeçalho.');
+    }
+}
 $explore = [
     '' => ['Início', 'home', 'inicio'],
     'conteudos' => ['Conteúdos', 'book', 'conteudos'],
@@ -47,7 +57,10 @@ $pageTitle = $title ?? 'NutriUp';
         <div class="site-account">
             <?php if ($signedIn): ?>
                 <a class="site-profile" href="<?= e(url('profile')) ?>" <?= $current === 'profile' ? 'aria-current="page"' : '' ?> aria-label="<?= e('Meu perfil — ' . $fullName) ?>">
-                    <span class="site-avatar" aria-hidden="true"><?= e(nutri_initials($account)) ?></span>
+                    <span class="site-avatar" aria-hidden="true">
+                        <?= e(nutri_initials($account)) ?>
+                        <img alt="" data-header-avatar<?= $headerAvatarUrl ? ' src="' . e($headerAvatarUrl) . '"' : '' ?>>
+                    </span>
                     <span class="site-profile-name"><?= e($fullName ?: 'Meu perfil') ?></span>
                 </a>
                 <form method="post" action="<?= e(url('auth/logout')) ?>">

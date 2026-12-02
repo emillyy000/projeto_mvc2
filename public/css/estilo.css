@@ -269,6 +269,16 @@ fieldset { min-width: 0; border: 1px solid var(--line); }
     background: #F1D1C1;
     color: var(--terra-deep);
 }
+.site-avatar { position: relative; overflow: hidden; }
+.site-avatar > [data-header-avatar] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    visibility: hidden;
+}
+.site-avatar > [data-header-avatar][data-loaded] { visibility: visible; }
 .site-logout { background: transparent; border-color: transparent; }
 .site-content { grid-area: 2 / 2; min-width: 0; overflow-wrap: anywhere; background: radial-gradient(ellipse at 100% 0%, #F9EBE2, transparent 370px); }
 .site-content:focus { outline: none; }

@@ -14,6 +14,7 @@
     const notification = page.querySelector('.pf-notification');
     const preview = form.querySelector('[data-perfil-avatar]');
     const heroImage = page.querySelector('.pf-hero [data-perfil-avatar]');
+    const headerImage = document.querySelector('[data-header-avatar]');
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     let originalName = name.value;
     let originalImage = heroImage.getAttribute('src');
@@ -168,6 +169,10 @@
             originalName = result.displayName;
             originalImage = result.avatarUrl;
             showImage(heroImage, originalImage);
+            if (headerImage && headerImage.getAttribute('src') !== originalImage) {
+                headerImage.removeAttribute('data-loaded');
+                showImage(headerImage, originalImage);
+            }
             page.querySelector('[data-perfil-name]').textContent = result.visibleName;
             clearTimeout(notificationTimer);
             notification.textContent = result.message;
