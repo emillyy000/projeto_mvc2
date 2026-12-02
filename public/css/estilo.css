@@ -441,7 +441,7 @@ fieldset { min-width: 0; border: 1px solid var(--line); }
 .sobre-equipe-card h3, .sobre-valor-card h3 { font-size: .95rem; }
 .sobre-valor-icon, .sobre-equipe-letra { display: grid; width: 41px; height: 41px; place-items: center; border-radius: 14px; color: var(--terra-deep); background: var(--peach-light); font-size: 1.1rem; font-weight: 750; }
 .sobre-aviso { border-radius: 18px; border: 1px solid var(--line); background: var(--wash); color: var(--muted); }
-.duvidas-container { display: grid; gap: .62rem; max-width: 850px; }
+.duvidas-container { display: grid; gap: .62rem; width: min(100%, 850px); justify-self: center; }
 .duvida { border-radius: 16px; }
 .duvida summary { display: flex; justify-content: space-between; align-items: center; gap: .55rem; min-height: 53px; padding: .68rem .97rem; font-weight: 700; list-style: none; }
 .duvida summary::-webkit-details-marker { display: none; }
