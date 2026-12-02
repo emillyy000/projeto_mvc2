@@ -8,8 +8,8 @@ $hero = [
 ];
 $month = Wellness::MONTHS[(int) $first->format('n') - 1];
 $stats = [
-    ['Frequência', count($completed), 'Dias com hábitos concluídos', 'calendar', 'habitos'],
-    ['Hábitos', array_sum($completed), 'Total de hábitos concluídos', 'check', 'frutas'],
+    'habitDays' => ['Frequência', $habitDays, 'Dias com hábitos concluídos', 'calendar', 'habitos'],
+    'habitTotal' => ['Hábitos', $habitTotal, 'Total de hábitos concluídos', 'check', 'frutas'],
     ['Hidratação', count(array_filter($water)), 'Dias com hidratação registrada', 'water', 'agua'],
 ];
 ?>
@@ -58,7 +58,10 @@ $stats = [
                 <p class="rotina-muted">Você poderá registrar hábitos quando este dia chegar.</p>
             <?php else: ?>
                 <?php if (!$habits): ?><p>Ainda não há hábitos ativos.</p><?php endif; ?>
-                <?php foreach ($habits as $habit): $done = in_array($habit['id'], $selectedHabits, true); ?>
+                <p class="sr-only" role="status" data-habit-status></p>
+                <p class="rotina-notice" data-error data-habit-error hidden></p>
+                <template data-calendar-icons><?= nutri_icon('check') ?><?= nutri_icon('water') ?></template>
+                <?php foreach ($habits as $habit): $done = in_array((int) $habit['id'], $selectedHabits, true); ?>
                     <form class="calendario-habit" action="<?= e(routine_url('calendario', ['data' => $date])) ?>" method="post">
                         <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
                         <input type="hidden" name="habito" value="<?= (int) $habit['id'] ?>">
@@ -79,3 +82,4 @@ $stats = [
         </section>
     </div>
 </section>
+<script src="<?= e(asset('js/calendario.js')) ?>" defer></script>
