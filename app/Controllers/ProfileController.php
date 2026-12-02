@@ -17,6 +17,7 @@ class ProfileController
     {
         $id = require_user_id();
         $user = User::findProfile($id);
+        $profileCustomizationReady = User::profileCustomizationAvailable();
         if (!$user) {
             unset($_SESSION['user']);
             redirect('auth/login');
@@ -35,6 +36,7 @@ class ProfileController
         render_view('profile/index', [
             'title' => 'Meu perfil',
             'user' => $user,
+            'profileCustomizationReady' => $profileCustomizationReady,
             'avatarUrl' => $this->avatarUrl($user['avatar_path']),
             'progress' => Wellness::progress($id),
             'recent' => ProfileActivity::recent($id, $today),
@@ -61,6 +63,10 @@ class ProfileController
         $token = $_POST['csrf'] ?? null;
         if ($expected === '' || !is_string($token) || !hash_equals($expected, $token)) {
             $this->json(403, ['message' => 'Recarregue a página e tente salvar novamente.']);
+        }
+
+        if (!User::profileCustomizationAvailable()) {
+            $this->json(503, ['message' => 'A personalização de nome e foto precisa da atualização do banco de dados neste notebook.']);
         }
 
         $name = $_POST['display_name'] ?? null;

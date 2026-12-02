@@ -44,6 +44,8 @@ $renderAvatar = static function () use ($initials, $avatarUrl): void { ?>
         </div>
     </header>
 
+    <?php if (!$profileCustomizationReady): ?><p class="rotina-notice" role="status">Seu perfil está disponível. Para editar o nome de exibição ou a foto neste notebook, falta aplicar a atualização do banco de dados.</p><?php endif; ?>
+
     <section class="pf-overview" aria-labelledby="pf-overview-title">
         <h2 id="pf-overview-title">Sua rotina em foco</h2>
         <div class="pf-stats">
@@ -137,6 +139,7 @@ $renderAvatar = static function () use ($initials, $avatarUrl): void { ?>
         </section>
     </div>
 
+    <?php if ($profileCustomizationReady): ?>
     <dialog class="pf-dialog" id="pf-editor" aria-labelledby="pf-dialog-title" aria-describedby="pf-dialog-description">
         <form action="<?= e(url('profile/save')) ?>" method="post" enctype="multipart/form-data">
             <button type="button" class="pf-close" data-perfil-close aria-label="Fechar"><?= nutri_icon('close') ?></button>
@@ -169,6 +172,7 @@ $renderAvatar = static function () use ($initials, $avatarUrl): void { ?>
             </div>
         </form>
     </dialog>
+    <?php endif; ?>
     <div class="pf-notification" role="status" aria-live="polite"></div>
 </section>
-<script src="<?= e(asset('js/perfil.js')) ?>" defer></script>
+<?php if ($profileCustomizationReady): ?><script src="<?= e(asset('js/perfil.js')) ?>" defer></script><?php endif; ?>

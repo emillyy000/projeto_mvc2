@@ -27,13 +27,29 @@ class User
 
     public static function findProfile(int $id): ?array
     {
+        $customization = self::profileCustomizationAvailable()
+            ? ', display_name, avatar_path'
+            : ', NULL AS display_name, NULL AS avatar_path';
         $stmt = Database::connect()->prepare(
-            'SELECT id, name, last_name, email, birth_date, gender, weight, height, display_name, avatar_path
+            'SELECT id, name, last_name, email, birth_date, gender, weight, height' . $customization . '
              FROM users WHERE id = ?'
         );
         $stmt->execute([$id]);
 
         return $stmt->fetch() ?: null;
+    }
+
+    public static function profileCustomizationAvailable(): bool
+    {
+        static $available = null;
+        if ($available !== null) {
+            return $available;
+        }
+
+        $stmt = Database::connect()->prepare('SELECT COUNT(*) FROM information_schema.COLUMNS
+            WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME IN (?, ?)');
+        $stmt->execute(['users', 'display_name', 'avatar_path']);
+        return $available = (int) $stmt->fetchColumn() === 2;
     }
 
     public static function saveProfile(int $id, ?string $displayName, bool $changeAvatar, ?string $avatar): array
