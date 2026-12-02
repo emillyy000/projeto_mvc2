@@ -1,36 +1,9 @@
-<section class="forgot-page">
-
+<section class="page-shell forgot-page">
     <div class="forgot-container">
-
-        <h1>ESQUECI MINHA SENHA</h1>
-
-        <p>
-            Informe o e-mail cadastrado e enviaremos instruções
-            para recuperar sua senha.
-        </p>
-
-        <form method="post" action="<?= url('auth/forgot') ?>">
-
-            <label for="email">E-mail</label>
-
-            <input
-                type="email"
-                id="email"
-                name="email"
-                placeholder="Digite seu e-mail"
-                required
-            >
-
-            <button type="submit">
-                Enviar instruções
-            </button>
-
-        </form>
-
-        <a href="<?= url('auth/login') ?>" class="back-login">
-            ← Voltar para entrar
-        </a>
-
+        <?php require __DIR__ . '/../components/brand.php'; ?>
+        <span class="icon-tile"><?= nutri_icon('mail') ?></span>
+        <h1>Esqueceu a senha?</h1>
+        <p>O envio de links de recuperação ainda está indisponível.</p>
+        <a class="rotina-button secondary" href="<?= e(url('auth/login')) ?>"><?= nutri_icon('back') ?> Voltar para o login</a>
     </div>
-
 </section>

@@ -3,6 +3,9 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Models\User;
+use App\Models\Wellness;
+
 class FerramentasController
 {
     public function index()
@@ -49,17 +52,22 @@ class FerramentasController
 
     public function agua(): void
     {
-        $title = 'Quanta agua beber?';
+        $title = 'Quanta água beber?';
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             require_csrf();
         }
 
-        $today = date('Y-m-d');
-        if (!isset($_SESSION['water_tracker']) || ($_SESSION['water_tracker']['date'] ?? '') !== $today) {
-            $_SESSION['water_tracker'] = ['date' => $today, 'weight' => null, 'cups' => []];
+        $today = routine_today()->format('Y-m-d');
+        $user = (int) ($_SESSION['user']['id'] ?? 0);
+        $trackerKey = $user ? 'water_tracker_user_' . $user : 'water_tracker';
+        if (($_SESSION[$trackerKey]['date'] ?? '') !== $today) {
+            $profileWeight = $user ? (float) (User::find($user)['weight'] ?? 0) : 0;
+            $weight = $profileWeight >= 1 && $profileWeight <= 300 ? $profileWeight : null;
+            $_SESSION[$trackerKey] = ['date' => $today, 'weight' => $weight, 'cups' => []];
         }
 
-        $tracker = $_SESSION['water_tracker'];
+        $tracker = $_SESSION[$trackerKey];
+        $storedCups = $user ? Wellness::cups($user, $today) : null;
         $error = '';
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $actionInput = $_POST['action'] ?? '';
@@ -71,7 +79,7 @@ class FerramentasController
                 $weight = filter_var($weightText, FILTER_VALIDATE_FLOAT);
 
                 if ($weight === false || $weight < 1 || $weight > 300) {
-                    $error = 'Informe um peso valido entre 1 e 300 kg.';
+                    $error = 'Informe um peso válido entre 1 e 300 kg.';
                 } else {
                     $cupGoal = (int) ceil(($weight * 35) / 250);
                     $tracker['weight'] = (float) $weight;
@@ -81,7 +89,7 @@ class FerramentasController
                             return $cup >= 0 && $cup < $cupGoal;
                         }
                     ));
-                    $_SESSION['water_tracker'] = $tracker;
+                    $_SESSION[$trackerKey] = $tracker;
                     header('Location: ' . url('ferramentas/agua'));
                     exit;
                 }
@@ -90,16 +98,21 @@ class FerramentasController
                 $cup = is_string($cupInput) ? filter_var($cupInput, FILTER_VALIDATE_INT) : false;
                 $cupGoal = (int) ceil(($tracker['weight'] * 35) / 250);
 
-                if ($cup !== false && $cup >= 0 && $cup < $cupGoal) {
-                    if (in_array($cup, $tracker['cups'], true)) {
-                        $tracker['cups'] = array_values(array_diff($tracker['cups'], [$cup]));
+                if ($cup !== false && $cup >= 0 && $cup < max($cupGoal, $storedCups ?? 0)) {
+                    if ($user) {
+                        $changed = get_text($_POST, 'change');
+                        if (in_array($changed, ['-1', '1'], true)) {
+                            Wellness::changeCups($user, $today, (int) $changed);
+                        }
                     } else {
-                        $tracker['cups'][] = $cup;
-                        sort($tracker['cups']);
+                        if (in_array($cup, $tracker['cups'], true)) {
+                            $tracker['cups'] = array_values(array_diff($tracker['cups'], [$cup]));
+                        } else {
+                            $tracker['cups'][] = $cup;
+                        }
+                        $_SESSION[$trackerKey] = $tracker;
                     }
-                    $_SESSION['water_tracker'] = $tracker;
-                    header('Location: ' . url('ferramentas/agua'));
-                    exit;
+                    redirect('ferramentas/agua');
                 }
             }
         }
@@ -107,7 +120,7 @@ class FerramentasController
         $weight = $tracker['weight'];
         $cupGoal = $weight === null ? 0 : (int) ceil(($weight * 35) / 250);
         $liters = $weight === null ? null : ($weight * 35) / 1000;
-        $cupsConsumed = count($tracker['cups']);
+        $cupsConsumed = $storedCups ?? count($tracker['cups']);
 
         ob_start();
         require __DIR__ . '/../Views/ferramentas/agua.php';

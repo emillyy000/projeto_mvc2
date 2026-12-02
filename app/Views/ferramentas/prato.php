@@ -1,8 +1,10 @@
 <section class="plate-page">
     <div class="plate-container">
         <div class="plate-heading">
+            <a class="tool-back text-link" href="<?= e(url('ferramentas')) ?>"><?= nutri_icon('back') ?> Ferramentas</a>
+            <span class="icon-tile tool-heading-icon"><?= nutri_icon('chef') ?></span>
             <span class="plate-eyebrow">PRATIQUE</span>
-            <h1>MONTE SEU PRATO</h1>
+            <h1>Monte seu prato</h1>
             <p>Metade vegetais, um quarto prote&iacute;na, um quarto carboidrato.</p>
         </div>
 
@@ -11,11 +13,11 @@
                 <h2 id="plate-vegetables-title">VEGETAIS</h2>
                 <p class="plate-portion">&frac12; do prato</p>
                 <div class="plate-options">
-                    <span class="plate-option">Alface</span>
-                    <span class="plate-option">Br&oacute;colis</span>
-                    <span class="plate-option">Cenoura</span>
-                    <span class="plate-option">Tomate</span>
-                    <span class="plate-option">Abobrinha</span>
+                    <button type="button" class="plate-option" aria-pressed="false">Alface</button>
+                    <button type="button" class="plate-option" aria-pressed="false">Br&oacute;colis</button>
+                    <button type="button" class="plate-option" aria-pressed="false">Cenoura</button>
+                    <button type="button" class="plate-option" aria-pressed="false">Tomate</button>
+                    <button type="button" class="plate-option" aria-pressed="false">Abobrinha</button>
                 </div>
             </section>
 
@@ -23,11 +25,11 @@
                 <h2 id="plate-proteins-title">PROTE&Iacute;NAS</h2>
                 <p class="plate-portion">&frac14; do prato</p>
                 <div class="plate-options">
-                    <span class="plate-option">Frango</span>
-                    <span class="plate-option">Ovo</span>
-                    <span class="plate-option">Feij&atilde;o</span>
-                    <span class="plate-option">Peixe</span>
-                    <span class="plate-option">Lentilha</span>
+                    <button type="button" class="plate-option" aria-pressed="false">Frango</button>
+                    <button type="button" class="plate-option" aria-pressed="false">Ovo</button>
+                    <button type="button" class="plate-option" aria-pressed="false">Feij&atilde;o</button>
+                    <button type="button" class="plate-option" aria-pressed="false">Peixe</button>
+                    <button type="button" class="plate-option" aria-pressed="false">Lentilha</button>
                 </div>
             </section>
 
@@ -35,11 +37,11 @@
                 <h2 id="plate-carbs-title">CARBOIDRATOS</h2>
                 <p class="plate-portion">&frac14; do prato</p>
                 <div class="plate-options">
-                    <span class="plate-option">Arroz</span>
-                    <span class="plate-option">Batata</span>
-                    <span class="plate-option">Mandioca</span>
-                    <span class="plate-option">Macarr&atilde;o</span>
-                    <span class="plate-option">Quinoa</span>
+                    <button type="button" class="plate-option" aria-pressed="false">Arroz</button>
+                    <button type="button" class="plate-option" aria-pressed="false">Batata</button>
+                    <button type="button" class="plate-option" aria-pressed="false">Mandioca</button>
+                    <button type="button" class="plate-option" aria-pressed="false">Macarr&atilde;o</button>
+                    <button type="button" class="plate-option" aria-pressed="false">Quinoa</button>
                 </div>
             </section>
         </div>

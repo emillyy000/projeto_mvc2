@@ -2,8 +2,10 @@
     <div class="nutrition-quiz-container">
         <div class="quiz-card">
             <div class="quiz-intro">
+            <a class="tool-back text-link" href="<?= e(url('ferramentas')) ?>"><?= nutri_icon('back') ?> Ferramentas</a>
+            <span class="icon-tile tool-heading-icon"><?= nutri_icon('help') ?></span>
                 <span class="quiz-eyebrow">QUIZ NUTRICIONAL</span>
-                <h1>COMO EST&Aacute; SUA ROTINA?</h1>
+                <h1>Como está sua rotina?</h1>
                 <p>Responda &agrave;s cinco perguntas e veja algumas ideias para sua rotina.</p>
             </div>
 

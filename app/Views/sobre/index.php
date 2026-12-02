@@ -1,4 +1,4 @@
-
+<div class="page-shell about-page">
 <!-- APRESENTAÇÃO -->
 <section class="sobre-hero">
 
@@ -6,7 +6,7 @@
         <span class="sobre-eyebrow">SOBRE NÓS</span>
 
         <h1>
-            SOMOS A <span>NUTRIUP.</span>
+            Prazer, somos a <span>NutriUp.</span>
         </h1>
 
         <p class="sobre-intro">
@@ -30,8 +30,7 @@
             <span class="sobre-eyebrow">NOSSO PROPÓSITO</span>
 
             <h2>
-                MAIS CUIDADO.<br>
-                MAIS EQUILÍBRIO.
+                Mais cuidado, mais equilíbrio
             </h2>
         </div>
 
@@ -58,7 +57,7 @@
 
             <article class="sobre-valor-card">
                 <div class="sobre-valor-icon">
-                   <span class="sobre-icon-symbol">♡</span>
+                   <?= nutri_icon('heart') ?>
                 </div>
 
                 <h3>CUIDADO</h3>
@@ -71,7 +70,7 @@
 
             <article class="sobre-valor-card">
                 <div class="sobre-valor-icon">
-                   <span class="sobre-icon-symbol">♧</span>
+                   <?= nutri_icon('leaf') ?>
                 </div>
 
                 <h3>EQUILÍBRIO</h3>
@@ -84,7 +83,7 @@
 
             <article class="sobre-valor-card">
                 <div class="sobre-valor-icon">
-                    <span class="sobre-icon-symbol">♙♙</span>
+                    <?= nutri_icon('user') ?>
                 </div>
 
                 <h3>PROXIMIDADE</h3>
@@ -102,7 +101,7 @@
     <section class="sobre-equipe">
         <span class="sobre-eyebrow">QUEM FAZ ACONTECER</span>
 
-        <h2>NOSSA EQUIPE</h2>
+        <h2>Nossa equipe</h2>
 
         <div class="sobre-equipe-grid">
 
@@ -140,5 +139,4 @@
             e não substituem uma consulta com um profissional de saúde.
         </p>
     </section>
-
-</section>
+</div>

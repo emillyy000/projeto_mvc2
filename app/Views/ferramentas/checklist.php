@@ -1,18 +1,20 @@
 <section class="habit-page">
     <div class="habit-container">
         <div class="habit-heading">
+            <a class="tool-back text-link" href="<?= e(url('ferramentas')) ?>"><?= nutri_icon('back') ?> Ferramentas</a>
+            <span class="icon-tile tool-heading-icon"><?= nutri_icon('check') ?></span>
             <span class="habit-eyebrow">ACOMPANHE</span>
-            <h1>CHECKLIST DE H&Aacute;BITOS</h1>
+            <h1>Checklist de hábitos</h1>
             <p>Marque o que voc&ecirc; j&aacute; fez hoje.</p>
         </div>
 
         <div class="habit-card">
-            <div class="habit-progress" id="habit-progress" role="progressbar" aria-label="Progresso dos h&aacute;bitos de hoje" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-                <span id="habit-progress-fill"></span>
+            <div class="habit-progress">
+                <progress id="habit-progress" max="100" value="0" aria-label="Progresso dos hábitos de hoje"></progress>
             </div>
             <p class="habit-progress-label" id="habit-progress-label" aria-live="polite">0% do dia conclu&iacute;do</p>
 
-            <div class="habit-list" id="habit-list">
+            <div class="habit-list" id="habit-list" data-day="<?= e(routine_today()->format('Y-m-d')) ?>">
                 <label class="habit-item">
                     <input type="checkbox" data-habit="breakfast">
                     <span class="habit-check" aria-hidden="true"></span>
@@ -49,6 +51,7 @@
                     <span class="habit-text">Tive um tempo para descansar</span>
                 </label>
             </div>
+            <p class="habit-note">Esta lista fica neste navegador. Para guardar hábitos na sua conta, <a href="<?= e(url('calendario')) ?>">use o calendário</a>.</p>
         </div>
     </div>
 </section>

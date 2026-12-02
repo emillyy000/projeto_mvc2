@@ -1,6 +1,10 @@
 <section class="duvidas-page">
 
-    <h1>PERGUNTAS FREQUENTES</h1>
+    <header class="editorial-header">
+        <span class="page-kicker"><?= nutri_icon('help') ?> Central de ajuda</span>
+        <h1>Perguntas frequentes</h1>
+        <p>Encontre respostas sobre sua conta, as ferramentas e os registros do NutriUp.</p>
+    </header>
 
     <div class="duvidas-container">
 
@@ -23,11 +27,10 @@
         </details>
 
         <details class="duvida">
-            <summary>Como vocês calculam meu gasto calórico?</summary>
+            <summary>Onde acompanho minha rotina?</summary>
             <p>
-                O cálculo é uma estimativa baseada em informações como idade,
-                peso, altura e nível de atividade física. Os valores são
-                aproximados e podem variar de pessoa para pessoa.
+                Abra Minha evolução para consultar seus registros de refeições,
+                água e hábitos dos últimos sete ou trinta dias.
             </p>
         </details>
 

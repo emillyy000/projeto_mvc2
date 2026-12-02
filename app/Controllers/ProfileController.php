@@ -5,21 +5,22 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Models\User;
+use App\Models\Wellness;
 
 class ProfileController
 {
     public function index(): void
     {
-        $user = User::find(require_user_id());
+        $id = require_user_id();
+        $user = User::find($id);
         if (!$user) {
             unset($_SESSION['user']);
             redirect('auth/login');
         }
 
-        $title = 'Meu perfil';
-        ob_start();
-        require __DIR__ . '/../Views/profile/index.php';
-        $content = ob_get_clean();
-        require __DIR__ . '/../Views/layouts/main.php';
+        render_view('profile/index', [
+            'title' => 'Meu perfil', 'user' => $user, 'progress' => Wellness::progress($id),
+            'chartRoute' => 'profile',
+        ]);
     }
 }

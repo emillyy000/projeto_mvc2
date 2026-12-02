@@ -6,26 +6,28 @@ $birthInputType = $birthValue !== '' && isset($errors['birth_date']) ? 'text' : 
 
     <div class="auth-image">
         <img
-            src="<?= asset('img/grupos.jpg') ?>"
-            alt="Alimentos"
+            src="<?= asset('img/receitas/bowl.jpg') ?>"
+            alt="Tigela com frutas e aveia"
         >
+        <p class="auth-image-caption">Um espaço para acompanhar sua rotina.</p>
     </div>
 
     <div class="auth-form-area">
 
+        <?php require __DIR__ . '/../components/brand.php'; ?>
         <div class="auth-tabs">
             <a href="<?= url('auth/login') ?>" class="auth-tab">
                 Entrar
             </a>
 
-            <a href="<?= url('user/create') ?>" class="auth-tab active">
+            <a href="<?= url('user/create') ?>" class="auth-tab active" aria-current="page">
                 Criar conta
             </a>
         </div>
 
-        <h1>CRIE SUA CONTA</h1>
+        <h1>Sua rotina começa aqui</h1>
         <p class="auth-subtitle">
-            Leva menos de dois minutos.
+            Crie sua conta para guardar seus registros.
         </p>
 
         <form
@@ -94,7 +96,7 @@ $birthInputType = $birthValue !== '' && isset($errors['birth_date']) ? 'text' : 
                 Senha
                 <input
                     type="password"
-                    name="password"
+                    name="password" data-password
                     placeholder="Crie uma senha"
                     minlength="8"
                     autocomplete="new-password"

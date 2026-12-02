@@ -84,3 +84,83 @@ function redirect(string $path): void
     header('Location: ' . url($path), true, $status);
     exit;
 }
+
+function render_view(string $view, array $data): void
+{
+    extract($data, EXTR_SKIP);
+    ob_start();
+    require __DIR__ . '/Views/' . $view . '.php';
+    $content = ob_get_clean();
+    require __DIR__ . '/Views/layouts/main.php';
+}
+
+function get_text(array $source, string $key): string
+{
+    return is_string($source[$key] ?? null) ? trim($source[$key]) : '';
+}
+
+function get_id(array $source, string $key): int
+{
+    return (int) filter_var(get_text($source, $key), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+}
+
+function require_post(): void
+{
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        header('Allow: POST');
+        http_response_code(405);
+        exit('Método não permitido.');
+    }
+    require_csrf();
+}
+
+function routine_today(): DateTimeImmutable
+{
+    return new DateTimeImmutable('today', new DateTimeZone('America/Bahia'));
+}
+
+function routine_date(string $value, ?DateTimeImmutable $fallback = null): ?DateTimeImmutable
+{
+    if (!preg_match('/\A[1-9][0-9]{3}-[0-9]{2}-[0-9]{2}\z/', $value)) {
+        return $fallback;
+    }
+    $date = routine_today()->setDate((int) substr($value, 0, 4), (int) substr($value, 5, 2), (int) substr($value, 8, 2));
+    return $date->format('Y-m-d') === $value ? $date : $fallback;
+}
+
+function routine_url(string $route, array $query = []): string
+{
+    return url($route) . ($query ? '?' . http_build_query($query) : '');
+}
+
+function routine_message(string $area, ?string $message = null): string
+{
+    if ($message !== null) {
+        $_SESSION['routine_messages'][$area] = $message;
+        return '';
+    }
+    $saved = $_SESSION['routine_messages'][$area] ?? '';
+    unset($_SESSION['routine_messages'][$area]);
+    return $saved;
+}
+
+function wellness_nav(): array
+{
+    return [
+        'meuPainel' => 'Meu painel', 'diario' => 'Diário alimentar', 'evolucao' => 'Minha evolução',
+        'calendario' => 'Calendário de hábitos', 'lembretes' => 'Meus lembretes', 'favoritos' => 'Meus favoritos',
+    ];
+}
+
+function nutri_icon(string $name): string
+{
+    return '<svg class="nutri-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="'
+        . e(asset('img/nutriup-icons.svg') . '#i-' . $name) . '"></use></svg>';
+}
+
+function nutri_initials(array $user): string
+{
+    $given = mb_substr(trim($user['name'] ?? ''), 0, 1, 'UTF-8');
+    $family = mb_substr(trim($user['last_name'] ?? ''), 0, 1, 'UTF-8');
+    return mb_strtoupper($given . $family ?: 'NU', 'UTF-8');
+}

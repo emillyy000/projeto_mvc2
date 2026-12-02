@@ -1,8 +1,10 @@
 <section class="imc-page">
     <div class="imc-container">
         <header class="imc-heading">
+            <a class="text-link tool-back" href="<?= e(url('ferramentas')) ?>"><?= nutri_icon('back') ?> Ferramentas</a>
+            <span class="icon-tile tool-heading-icon"><?= nutri_icon('scale') ?></span>
             <span class="imc-eyebrow">CALCULE</span>
-            <h1>CALCULADORA DE IMC</h1>
+            <h1>Calculadora de IMC</h1>
             <p>O IMC &eacute; um ponto de partida, n&atilde;o um diagn&oacute;stico.</p>
         </header>
 

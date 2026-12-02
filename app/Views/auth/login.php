@@ -1,14 +1,16 @@
 <section class="login-page">
     <div class="login-image">
         <img
-            src="<?= asset('img/imagemprato.png') ?>"
-            alt="Alimentos saudáveis"
+            src="<?= asset('img/receitas/plate.jpg') ?>"
+            alt="Prato com legumes, arroz e frango"
         >
+        <p class="auth-image-caption">Cuidar de você, um dia de cada vez.</p>
     </div>
 
     <div class="login-container">
+        <?php require __DIR__ . '/../components/brand.php'; ?>
         <div class="login-tabs">
-            <a href="<?= url('auth/login') ?>" class="tab active">
+            <a href="<?= url('auth/login') ?>" class="tab active" aria-current="page">
                 Entrar
             </a>
 
@@ -18,8 +20,8 @@
         </div>
 
         <div class="login-content">
-            <h1>BEM-VINDO DE VOLTA</h1>
-            <p>Entre para acessar sua conta.</p>
+            <h1>Que bom ter você de volta</h1>
+            <p>Entre para continuar de onde parou.</p>
 
             <?php if (isset($error)): ?>
                 <p role="alert" class="erro">
@@ -58,7 +60,7 @@
                     <input
                         type="password"
                         id="password"
-                        name="password"
+                        name="password" data-password
                         placeholder="Digite sua senha"
                         autocomplete="current-password"
                         required
